@@ -52,7 +52,7 @@ export const ThemeProvider = ({ children }) => {
     if (!loading) {
       applyThemeStyles();
     }
-  }, [theme, loading]);
+  }, [theme, loading]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const refreshTheme = () => {
     fetchTheme();
