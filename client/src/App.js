@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
+import { ThemeProvider, useTheme } from './contexts/ThemeContext';
 import Home from './components/Home';
 import History from './components/History';
 import Contact from './components/Contact';
@@ -32,9 +33,34 @@ function App() {
   }, []);
 
   return (
-    <Router>
-      <div className="min-h-screen bg-gray-100">
-        <nav className="bg-gradient-to-r from-blue-900 to-purple-900 text-white shadow-lg">
+    <ThemeProvider>
+      <Router>
+        <ThemedApp isAdmin={isAdmin} setIsAdmin={setIsAdmin} />
+      </Router>
+    </ThemeProvider>
+  );
+}
+
+function ThemedApp({ isAdmin, setIsAdmin }) {
+  const { theme, loading } = useTheme();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-xl">Loading...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div 
+      className="min-h-screen transition-all duration-300"
+      style={{ backgroundColor: theme.backgroundColor, color: theme.textColor }}
+    >
+        <nav 
+          className="text-white shadow-lg transition-all duration-300"
+          style={{ background: `linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor})` }}
+        >
           <div className="container mx-auto px-6 py-4">
             <div className="flex justify-between items-center">
               <Link to="/" className="text-3xl font-bold hover:text-blue-200 transition duration-300">
@@ -74,13 +100,16 @@ function App() {
         </Routes>
         
         {/* Admin Link Footer */}
-        <footer className="bg-gray-800 text-white py-4 mt-auto">
+        <footer 
+          className="text-white py-4 mt-auto transition-all duration-300"
+          style={{ backgroundColor: theme.textColor }}
+        >
           <div className="container mx-auto px-6 text-center">
             <div className="flex justify-between items-center">
-              <p className="text-sm text-gray-400">© 2025 Professional Co. All rights reserved.</p>
+              <p className="text-sm opacity-70">© 2025 Professional Co. All rights reserved.</p>
               <Link 
                 to="/admin/login" 
-                className="text-xs text-gray-400 hover:text-white transition duration-300"
+                className="text-xs opacity-70 hover:opacity-100 transition duration-300"
               >
                 Admin Access
               </Link>
@@ -88,7 +117,6 @@ function App() {
           </div>
         </footer>
       </div>
-    </Router>
   );
 }
 

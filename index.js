@@ -129,6 +129,19 @@ app.get('/api/admin/analytics', verifyToken, (req, res) => {
   });
 });
 
+// Public endpoint to get current theme (no auth required)
+app.get('/api/theme', (req, res) => {
+  res.json({
+    theme: adminSettings.theme || {
+      primaryColor: '#3B82F6',
+      secondaryColor: '#8B5CF6',
+      backgroundColor: '#F9FAFB',
+      textColor: '#1F2937',
+      layout: 'modern'
+    }
+  });
+});
+
 // AI Chat endpoint
 app.post('/api/chat', chatLimiter, async (req, res) => {
   const { message } = req.body;
