@@ -24,7 +24,7 @@ Preferred communication style: Simple, everyday language.
 - **API Endpoints**: 
   - `/api/test` - Basic health check endpoint
   - `/api/admin/login` - Admin authentication endpoint
-  - `/api/admin/settings` - Admin settings management (AI provider, API keys)
+  - `/api/admin/settings` - Admin settings management (AI provider, API keys, theme customization, layout selection, mail server settings)
   - `/api/admin/analytics` - Usage analytics and monitoring
   - `/api/chat` - AI chat endpoint with rate limiting and provider switching
 - **Cost Controls**: Request rate limiting (10 requests/15 minutes), token limits, usage tracking
@@ -32,11 +32,11 @@ Preferred communication style: Simple, everyday language.
 
 ## Application Structure
 - **Monorepo Setup**: Backend and frontend in same repository
-- **Component Architecture**: Modular React components for each page (Home, Mission, Blog, History, Contact, AI Chat, Admin)
+- **Component Architecture**: Modular React components for each page (Home, Mission, Blog, History, Contact, AI Chat, Admin Dashboard with tabbed interface)
 - **Professional Design**: Gradient backgrounds, shadow effects, hover animations, and modern card layouts
-- **Interactive Features**: Blog post creation form, contact form with validation, timeline components, AI chat interface
-- **Admin System**: Secure admin backend with JWT authentication, API key management, and usage analytics
-- **AI Integration**: Configurable AI providers (OpenAI, Anthropic) with cost controls and rate limiting
+- **Interactive Features**: Admin-only blog post creation, contact form with validation, timeline components, AI chat interface
+- **Admin System**: Secure admin backend with JWT authentication, API key management, theme customization, layout selection, backend settings, and usage analytics
+- **AI Integration**: Configurable AI providers (OpenAI, Anthropic, Grok, DeepSeek) with cost controls and rate limiting
 - **State Management**: Local component state with useState hooks for form handling and interactive features
 - **Data Flow**: Mock data implementation with structured content for professional presentation
 
