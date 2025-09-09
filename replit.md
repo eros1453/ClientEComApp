@@ -16,19 +16,27 @@ Preferred communication style: Simple, everyday language.
 - **Development Server**: Configured to run on port 5000 with host 0.0.0.0
 
 ## Backend Architecture
-- **Framework**: Express.js with minimal REST API structure
-- **Server Configuration**: Dual server setup with both `server.js` and `index.js` entry points
+- **Framework**: Express.js with comprehensive REST API structure
+- **Authentication**: JWT-based admin authentication with bcrypt password hashing
+- **Security**: Rate limiting, CORS protection, and secure API key storage
+- **Server Configuration**: Primary server in `index.js` with full feature set
 - **Static File Serving**: Express serves built React application from `/client/build`
 - **API Endpoints**: 
-  - `/api/config` - Returns company configuration data
   - `/api/test` - Basic health check endpoint
+  - `/api/admin/login` - Admin authentication endpoint
+  - `/api/admin/settings` - Admin settings management (AI provider, API keys)
+  - `/api/admin/analytics` - Usage analytics and monitoring
+  - `/api/chat` - AI chat endpoint with rate limiting and provider switching
+- **Cost Controls**: Request rate limiting (10 requests/15 minutes), token limits, usage tracking
 - **Fallback Routing**: All non-API routes serve the React SPA
 
 ## Application Structure
 - **Monorepo Setup**: Backend and frontend in same repository
-- **Component Architecture**: Modular React components for each page (Home, Mission, Blog, History, Contact)
+- **Component Architecture**: Modular React components for each page (Home, Mission, Blog, History, Contact, AI Chat, Admin)
 - **Professional Design**: Gradient backgrounds, shadow effects, hover animations, and modern card layouts
-- **Interactive Features**: Blog post creation form, contact form with validation, timeline components
+- **Interactive Features**: Blog post creation form, contact form with validation, timeline components, AI chat interface
+- **Admin System**: Secure admin backend with JWT authentication, API key management, and usage analytics
+- **AI Integration**: Configurable AI providers (OpenAI, Anthropic) with cost controls and rate limiting
 - **State Management**: Local component state with useState hooks for form handling and interactive features
 - **Data Flow**: Mock data implementation with structured content for professional presentation
 
