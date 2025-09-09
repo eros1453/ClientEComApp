@@ -1,6 +1,9 @@
 import React from 'react';
+import { useTheme } from '../contexts/ThemeContext';
 
 function History() {
+  const { theme } = useTheme();
+  
   const timelineEvents = [
     {
       year: "2018",
@@ -53,12 +56,18 @@ function History() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-purple-50">
+    <div 
+      className="min-h-screen bg-gradient-to-br transition-all duration-300"
+      style={{ 
+        background: `linear-gradient(135deg, ${theme.backgroundColor}, ${theme.primaryColor}15)`,
+        color: theme.textColor 
+      }}
+    >
       <div className="container mx-auto px-6 py-16">
         {/* Header */}
         <div className="text-center mb-16">
-          <h1 className="text-5xl font-bold text-gray-800 mb-6">Our Journey</h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+          <h1 className="text-5xl font-bold mb-6" style={{ color: theme.textColor }}>Our Journey</h1>
+          <p className="text-xl max-w-3xl mx-auto leading-relaxed" style={{ color: theme.textColor, opacity: 0.8 }}>
             From humble beginnings to industry leadership, our story is one of passion, innovation, and unwavering commitment to excellence.
           </p>
         </div>
@@ -67,24 +76,33 @@ function History() {
         <div className="max-w-4xl mx-auto">
           <div className="relative">
             {/* Timeline line */}
-            <div className="absolute left-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-blue-500 to-purple-500 hidden md:block"></div>
+            <div 
+              className="absolute left-8 top-0 bottom-0 w-0.5 hidden md:block"
+              style={{ background: `linear-gradient(to bottom, ${theme.primaryColor}, ${theme.secondaryColor})` }}
+            ></div>
             
             {timelineEvents.map((event, index) => (
               <div key={index} className="relative flex items-center mb-12">
                 {/* Timeline dot */}
-                <div className="hidden md:flex absolute left-6 w-4 h-4 bg-white border-4 border-blue-500 rounded-full z-10"></div>
+                <div 
+                  className="hidden md:flex absolute left-6 w-4 h-4 rounded-full z-10"
+                  style={{ backgroundColor: theme.backgroundColor, border: `4px solid ${index % 2 === 0 ? theme.primaryColor : theme.secondaryColor}` }}
+                ></div>
                 
                 {/* Content */}
                 <div className={`w-full md:w-1/2 ${index % 2 === 0 ? 'md:ml-20' : 'md:ml-auto md:mr-20'}`}>
-                  <div className="bg-white rounded-2xl shadow-xl p-8 hover:shadow-2xl transition duration-300">
+                  <div 
+                    className="rounded-2xl shadow-xl p-8 hover:shadow-2xl transition duration-300"
+                    style={{ backgroundColor: theme.backgroundColor }}
+                  >
                     <div className="flex items-center mb-4">
                       <span className="text-3xl mr-4">{event.icon}</span>
                       <div>
-                        <span className="text-3xl font-bold text-blue-600">{event.year}</span>
-                        <h3 className="text-xl font-bold text-gray-800">{event.title}</h3>
+                        <span className="text-3xl font-bold" style={{ color: index % 2 === 0 ? theme.primaryColor : theme.secondaryColor }}>{event.year}</span>
+                        <h3 className="text-xl font-bold" style={{ color: theme.textColor }}>{event.title}</h3>
                       </div>
                     </div>
-                    <p className="text-gray-600 leading-relaxed">{event.description}</p>
+                    <p className="leading-relaxed" style={{ color: theme.textColor, opacity: 0.8 }}>{event.description}</p>
                   </div>
                 </div>
               </div>
@@ -93,11 +111,11 @@ function History() {
         </div>
 
         {/* Statistics Section */}
-        <div className="mt-20 bg-white rounded-3xl shadow-2xl p-12">
-          <h2 className="text-3xl font-bold text-gray-800 mb-8 text-center">Our Impact in Numbers</h2>
+        <div className="mt-20 rounded-3xl shadow-2xl p-12" style={{ backgroundColor: theme.backgroundColor }}>
+          <h2 className="text-3xl font-bold mb-8 text-center" style={{ color: theme.textColor }}>Our Impact in Numbers</h2>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div className="text-center">
-              <div className="text-4xl font-bold text-blue-600 mb-2">50,000+</div>
+              <div className="text-4xl font-bold mb-2" style={{ color: theme.primaryColor }}>50,000+</div>
               <div className="text-gray-600">Happy Customers</div>
             </div>
             <div className="text-center">

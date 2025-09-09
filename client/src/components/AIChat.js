@@ -1,6 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useTheme } from '../contexts/ThemeContext';
 
 function AIChat() {
+  const { theme } = useTheme();
+  
   const [messages, setMessages] = useState([
     {
       type: 'bot',
@@ -67,18 +70,24 @@ function AIChat() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50">
+    <div 
+      className="min-h-screen bg-gradient-to-br transition-all duration-300"
+      style={{ 
+        background: `linear-gradient(135deg, ${theme.backgroundColor}, ${theme.primaryColor}15)`,
+        color: theme.textColor 
+      }}
+    >
       <div className="container mx-auto px-6 py-8">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-800 mb-4">AI Assistant</h1>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+          <h1 className="text-4xl font-bold mb-4" style={{ color: theme.textColor }}>AI Assistant</h1>
+          <p className="text-xl max-w-2xl mx-auto" style={{ color: theme.textColor, opacity: 0.8 }}>
             Ask me anything! I'm here to help with questions about our products, services, or general inquiries.
           </p>
         </div>
 
         {/* Chat Container */}
-        <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden">
+        <div className="max-w-4xl mx-auto rounded-2xl shadow-2xl overflow-hidden" style={{ backgroundColor: theme.backgroundColor }}>
           {/* Chat Messages */}
           <div className="h-96 overflow-y-auto p-6 space-y-4 bg-gray-50">
             {messages.map((message, index) => (
@@ -87,10 +96,15 @@ function AIChat() {
                 className={`flex ${message.type === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-xs lg:max-w-md px-4 py-3 rounded-2xl ${
+                  className={`max-w-xs lg:max-w-md px-4 py-3 rounded-2xl`}
+                  style={{
+                    backgroundColor: message.type === 'user' ? theme.primaryColor : theme.backgroundColor,
+                    color: message.type === 'user' ? theme.backgroundColor : theme.textColor,
+                    borderColor: message.type === 'bot' ? theme.textColor + '20' : 'transparent'
+                  }}
                     message.type === 'user'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-white text-gray-800 shadow-md border'
+                      ? `text-white`
+                      : `shadow-md border`
                   }`}
                 >
                   <p className="text-sm leading-relaxed">{message.content}</p>

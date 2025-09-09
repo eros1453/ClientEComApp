@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
+import { useTheme } from '../contexts/ThemeContext';
 
 function Contact() {
+  const { theme } = useTheme();
+  
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -28,26 +31,32 @@ function Contact() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50">
+    <div 
+      className="min-h-screen bg-gradient-to-br transition-all duration-300"
+      style={{ 
+        background: `linear-gradient(135deg, ${theme.backgroundColor}, ${theme.primaryColor}15)`,
+        color: theme.textColor 
+      }}
+    >
       <div className="container mx-auto px-6 py-16">
         {/* Header */}
         <div className="text-center mb-16">
-          <h1 className="text-5xl font-bold text-gray-800 mb-6">Get In Touch</h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+          <h1 className="text-5xl font-bold mb-6" style={{ color: theme.textColor }}>Get In Touch</h1>
+          <p className="text-xl max-w-3xl mx-auto leading-relaxed" style={{ color: theme.textColor, opacity: 0.8 }}>
             We'd love to hear from you. Send us a message and we'll respond as soon as possible.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 max-w-6xl mx-auto">
           {/* Contact Form */}
-          <div className="bg-white rounded-3xl shadow-2xl p-8">
-            <h2 className="text-3xl font-bold text-gray-800 mb-8">Send Us a Message</h2>
+          <div className="rounded-3xl shadow-2xl p-8" style={{ backgroundColor: theme.backgroundColor }}>
+            <h2 className="text-3xl font-bold mb-8" style={{ color: theme.textColor }}>Send Us a Message</h2>
             
             {isSubmitted ? (
               <div className="text-center py-12">
                 <div className="text-6xl mb-4">✅</div>
-                <h3 className="text-2xl font-bold text-green-600 mb-2">Message Sent!</h3>
-                <p className="text-gray-600">Thank you for contacting us. We'll get back to you soon.</p>
+                <h3 className="text-2xl font-bold mb-2" style={{ color: theme.primaryColor }}>Message Sent!</h3>
+                <p style={{ color: theme.textColor, opacity: 0.8 }}>Thank you for contacting us. We'll get back to you soon.</p>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-6">
