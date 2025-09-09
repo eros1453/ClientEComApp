@@ -279,6 +279,51 @@ function AdminDashboard({ setIsAdmin }) {
           {/* Theme & Layout Tab */}
           {activeTab === 'theme' && (
             <div className="space-y-8">
+              {/* Live Preview */}
+              <div className="bg-white rounded-2xl shadow-xl p-8">
+                <h2 className="text-2xl font-bold text-gray-800 mb-6">🔥 Live Preview</h2>
+                <div className="border rounded-xl overflow-hidden">
+                  <div 
+                    className="p-6 transition-all duration-300"
+                    style={{
+                      background: `linear-gradient(135deg, ${settings.theme.primaryColor}, ${settings.theme.secondaryColor})`,
+                      color: settings.theme.textColor
+                    }}
+                  >
+                    <div className="bg-white bg-opacity-95 rounded-lg p-6 shadow-lg" style={{ color: settings.theme.textColor, backgroundColor: settings.theme.backgroundColor }}>
+                      <h3 className="text-2xl font-bold mb-4" style={{ color: settings.theme.primaryColor }}>Your Website Preview</h3>
+                      <p className="mb-4" style={{ color: settings.theme.textColor }}>This is how your website will look with the selected theme. You can see the colors and layout style in real-time.</p>
+                      <div className="flex space-x-4">
+                        <button 
+                          className="px-4 py-2 rounded-lg font-semibold transition duration-300"
+                          style={{ 
+                            backgroundColor: settings.theme.primaryColor, 
+                            color: settings.theme.backgroundColor 
+                          }}
+                        >
+                          Primary Button
+                        </button>
+                        <button 
+                          className="px-4 py-2 rounded-lg font-semibold transition duration-300"
+                          style={{ 
+                            backgroundColor: settings.theme.secondaryColor, 
+                            color: settings.theme.backgroundColor 
+                          }}
+                        >
+                          Secondary Button
+                        </button>
+                      </div>
+                      <div className="mt-4 text-sm" style={{ color: settings.theme.textColor }}>
+                        <strong>Layout Style:</strong> {settings.theme.layout.charAt(0).toUpperCase() + settings.theme.layout.slice(1)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-4 text-center">
+                  <span className="text-sm text-gray-500">👆 Preview updates instantly as you change colors and layout below</span>
+                </div>
+              </div>
+
               {/* Theme Customization */}
               <div className="bg-white rounded-2xl shadow-xl p-8">
                 <h2 className="text-2xl font-bold text-gray-800 mb-6">Theme Customization</h2>
@@ -291,10 +336,18 @@ function AdminDashboard({ setIsAdmin }) {
                       <button
                         key={index}
                         onClick={() => applyThemePreset(preset)}
-                        className="p-3 border rounded-lg hover:shadow-md transition duration-200"
+                        className={`p-3 border rounded-lg hover:shadow-md transition duration-200 relative ${
+                          settings.theme.primaryColor === preset.primary && settings.theme.secondaryColor === preset.secondary
+                            ? 'ring-2 ring-blue-500 ring-offset-2' : ''
+                        }`}
                         style={{ background: `linear-gradient(135deg, ${preset.primary}, ${preset.secondary})` }}
                       >
                         <div className="text-white text-xs font-medium">{preset.name}</div>
+                        {settings.theme.primaryColor === preset.primary && settings.theme.secondaryColor === preset.secondary && (
+                          <div className="absolute -top-1 -right-1 bg-blue-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">
+                            ✓
+                          </div>
+                        )}
                       </button>
                     ))}
                   </div>
@@ -304,39 +357,75 @@ function AdminDashboard({ setIsAdmin }) {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Primary Color</label>
-                    <input
-                      type="color"
-                      value={settings.theme.primaryColor}
-                      onChange={(e) => setSettings({...settings, theme: {...settings.theme, primaryColor: e.target.value}})}
-                      className="w-full h-10 border rounded-lg cursor-pointer"
-                    />
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="color"
+                        value={settings.theme.primaryColor}
+                        onChange={(e) => setSettings({...settings, theme: {...settings.theme, primaryColor: e.target.value}})}
+                        className="w-12 h-10 border rounded-lg cursor-pointer"
+                      />
+                      <input
+                        type="text"
+                        value={settings.theme.primaryColor}
+                        onChange={(e) => setSettings({...settings, theme: {...settings.theme, primaryColor: e.target.value}})}
+                        className="flex-1 px-3 py-2 border rounded-lg text-sm font-mono"
+                        placeholder="#3B82F6"
+                      />
+                    </div>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Secondary Color</label>
-                    <input
-                      type="color"
-                      value={settings.theme.secondaryColor}
-                      onChange={(e) => setSettings({...settings, theme: {...settings.theme, secondaryColor: e.target.value}})}
-                      className="w-full h-10 border rounded-lg cursor-pointer"
-                    />
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="color"
+                        value={settings.theme.secondaryColor}
+                        onChange={(e) => setSettings({...settings, theme: {...settings.theme, secondaryColor: e.target.value}})}
+                        className="w-12 h-10 border rounded-lg cursor-pointer"
+                      />
+                      <input
+                        type="text"
+                        value={settings.theme.secondaryColor}
+                        onChange={(e) => setSettings({...settings, theme: {...settings.theme, secondaryColor: e.target.value}})}
+                        className="flex-1 px-3 py-2 border rounded-lg text-sm font-mono"
+                        placeholder="#8B5CF6"
+                      />
+                    </div>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Background</label>
-                    <input
-                      type="color"
-                      value={settings.theme.backgroundColor}
-                      onChange={(e) => setSettings({...settings, theme: {...settings.theme, backgroundColor: e.target.value}})}
-                      className="w-full h-10 border rounded-lg cursor-pointer"
-                    />
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="color"
+                        value={settings.theme.backgroundColor}
+                        onChange={(e) => setSettings({...settings, theme: {...settings.theme, backgroundColor: e.target.value}})}
+                        className="w-12 h-10 border rounded-lg cursor-pointer"
+                      />
+                      <input
+                        type="text"
+                        value={settings.theme.backgroundColor}
+                        onChange={(e) => setSettings({...settings, theme: {...settings.theme, backgroundColor: e.target.value}})}
+                        className="flex-1 px-3 py-2 border rounded-lg text-sm font-mono"
+                        placeholder="#F9FAFB"
+                      />
+                    </div>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Text Color</label>
-                    <input
-                      type="color"
-                      value={settings.theme.textColor}
-                      onChange={(e) => setSettings({...settings, theme: {...settings.theme, textColor: e.target.value}})}
-                      className="w-full h-10 border rounded-lg cursor-pointer"
-                    />
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="color"
+                        value={settings.theme.textColor}
+                        onChange={(e) => setSettings({...settings, theme: {...settings.theme, textColor: e.target.value}})}
+                        className="w-12 h-10 border rounded-lg cursor-pointer"
+                      />
+                      <input
+                        type="text"
+                        value={settings.theme.textColor}
+                        onChange={(e) => setSettings({...settings, theme: {...settings.theme, textColor: e.target.value}})}
+                        className="flex-1 px-3 py-2 border rounded-lg text-sm font-mono"
+                        placeholder="#1F2937"
+                      />
+                    </div>
                   </div>
                 </div>
 
@@ -345,7 +434,9 @@ function AdminDashboard({ setIsAdmin }) {
                   <label className="block text-sm font-medium text-gray-700 mb-3">Page Layout Style</label>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     {layoutOptions.map((layout) => (
-                      <label key={layout.value} className="relative flex flex-col p-4 border rounded-lg hover:bg-gray-50 cursor-pointer">
+                      <label key={layout.value} className={`relative flex flex-col p-4 border rounded-lg hover:bg-gray-50 cursor-pointer transition duration-200 ${
+                        settings.theme.layout === layout.value ? 'border-blue-500 bg-blue-50' : 'border-gray-200'
+                      }`}>
                         <input
                           type="radio"
                           name="layout"
@@ -356,17 +447,32 @@ function AdminDashboard({ setIsAdmin }) {
                         />
                         <div className="font-medium text-gray-800">{layout.label}</div>
                         <div className="text-sm text-gray-500">{layout.description}</div>
+                        {settings.theme.layout === layout.value && (
+                          <div className="absolute top-2 right-2 bg-blue-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">
+                            ✓
+                          </div>
+                        )}
                       </label>
                     ))}
                   </div>
                 </div>
 
+                <div className="bg-blue-50 rounded-lg p-4 mb-6">
+                  <h3 className="font-semibold text-gray-800 mb-2">💡 Pro Tips</h3>
+                  <ul className="text-sm text-gray-600 space-y-1">
+                    <li>• Click preset buttons for quick theme changes</li>
+                    <li>• Use color pickers or type hex codes directly</li>
+                    <li>• Preview updates instantly above</li>
+                    <li>• Changes are saved automatically when you click Save</li>
+                  </ul>
+                </div>
+
                 <button
                   onClick={handleSaveSettings}
                   disabled={loading}
-                  className="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-purple-400 text-white font-semibold py-3 px-4 rounded-lg transition duration-300"
+                  className="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-purple-400 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 transform hover:scale-105"
                 >
-                  {loading ? 'Saving...' : 'Save Theme Settings'}
+                  {loading ? 'Saving...' : '💾 Save Theme Settings'}
                 </button>
               </div>
             </div>
