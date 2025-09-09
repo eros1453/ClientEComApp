@@ -1,14 +1,45 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 function Blog() {
   const [posts, setPosts] = useState([]);
   const [newPost, setNewPost] = useState({ title: '', content: '', author: '' });
   const [isFormVisible, setIsFormVisible] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     // In a real app, this would fetch from your backend
     fetchPosts();
+    checkAdminStatus();
   }, []);
+
+  // Check if user is admin
+  const checkAdminStatus = async () => {
+    const token = localStorage.getItem('adminToken');
+    if (!token) {
+      setIsAdmin(false);
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/admin/settings', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      
+      if (response.ok) {
+        setIsAdmin(true);
+      } else {
+        setIsAdmin(false);
+        localStorage.removeItem('adminToken');
+      }
+    } catch (error) {
+      setIsAdmin(false);
+      localStorage.removeItem('adminToken');
+    }
+  };
 
   const fetchPosts = () => {
     // Mock data for now - replace with actual API call
@@ -59,18 +90,37 @@ function Blog() {
           </p>
         </div>
 
-        {/* Add New Post Button */}
-        <div className="text-center mb-8">
-          <button
-            onClick={() => setIsFormVisible(!isFormVisible)}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-lg transition duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1"
-          >
-            {isFormVisible ? 'Cancel' : 'Write New Post'}
-          </button>
-        </div>
+        {/* Add New Post Button - Admin Only */}
+        {isAdmin && (
+          <div className="text-center mb-8">
+            <button
+              onClick={() => setIsFormVisible(!isFormVisible)}
+              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-lg transition duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1"
+            >
+              {isFormVisible ? 'Cancel' : 'Write New Post'}
+            </button>
+          </div>
+        )}
 
-        {/* New Post Form */}
-        {isFormVisible && (
+        {/* Admin Login Prompt */}
+        {!isAdmin && (
+          <div className="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-2xl p-8 mb-8 max-w-2xl mx-auto">
+            <div className="text-center">
+              <div className="text-4xl mb-4">🔒</div>
+              <h2 className="text-2xl font-bold text-gray-800 mb-2">Admin Access Required</h2>
+              <p className="text-gray-600 mb-6">Only administrators can create new blog posts to maintain content quality and security.</p>
+              <button
+                onClick={() => navigate('/admin/login')}
+                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-300"
+              >
+                Admin Login
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* New Post Form - Admin Only */}
+        {isAdmin && isFormVisible && (
           <div className="max-w-4xl mx-auto mb-12">
             <div className="bg-white rounded-2xl shadow-xl p-8">
               <h2 className="text-2xl font-bold text-gray-800 mb-6">Create New Post</h2>
