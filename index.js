@@ -12,7 +12,21 @@ let adminSettings = {
   apiKey: '',
   aiProvider: 'openai',
   username: 'admin',
-  password: '$2b$10$kiKWNnn1luqUE7g4qrXoAuqsh.8q3b932c42a9rGp8oSHD6ibFUym' // password123
+  password: '$2b$10$kiKWNnn1luqUE7g4qrXoAuqsh.8q3b932c42a9rGp8oSHD6ibFUym', // password123
+  theme: {
+    primaryColor: '#3B82F6',
+    secondaryColor: '#8B5CF6', 
+    backgroundColor: '#F9FAFB',
+    textColor: '#1F2937',
+    layout: 'modern'
+  },
+  mailSettings: {
+    smtpHost: '',
+    smtpPort: 587,
+    smtpUser: '',
+    smtpPassword: '',
+    fromEmail: ''
+  }
 };
 
 let chatRequests = [];
@@ -69,16 +83,28 @@ app.post('/api/admin/login', async (req, res) => {
 app.get('/api/admin/settings', verifyToken, (req, res) => {
   res.json({
     aiProvider: adminSettings.aiProvider,
-    hasApiKey: !!adminSettings.apiKey
+    hasApiKey: !!adminSettings.apiKey,
+    theme: adminSettings.theme,
+    mailSettings: {
+      smtpHost: adminSettings.mailSettings.smtpHost,
+      smtpPort: adminSettings.mailSettings.smtpPort,
+      smtpUser: adminSettings.mailSettings.smtpUser,
+      fromEmail: adminSettings.mailSettings.fromEmail,
+      hasPassword: !!adminSettings.mailSettings.smtpPassword
+    }
   });
 });
 
 // Update admin settings
 app.post('/api/admin/settings', verifyToken, (req, res) => {
-  const { apiKey, aiProvider } = req.body;
+  const { apiKey, aiProvider, theme, mailSettings } = req.body;
   
   if (apiKey) adminSettings.apiKey = apiKey;
   if (aiProvider) adminSettings.aiProvider = aiProvider;
+  if (theme) adminSettings.theme = { ...adminSettings.theme, ...theme };
+  if (mailSettings) {
+    adminSettings.mailSettings = { ...adminSettings.mailSettings, ...mailSettings };
+  }
   
   res.json({ message: 'Settings updated successfully' });
 });
@@ -156,6 +182,48 @@ app.post('/api/chat', chatLimiter, async (req, res) => {
       }
       
       res.json({ response: data.content[0].text });
+    } else if (adminSettings.aiProvider === 'grok') {
+      response = await fetch('https://api.x.ai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${adminSettings.apiKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model: 'grok-beta',
+          messages: [{ role: 'user', content: message }],
+          max_tokens: 150
+        })
+      });
+      
+      const data = await response.json();
+      
+      if (data.error) {
+        return res.status(400).json({ error: data.error.message });
+      }
+      
+      res.json({ response: data.choices[0].message.content });
+    } else if (adminSettings.aiProvider === 'deepseek') {
+      response = await fetch('https://api.deepseek.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${adminSettings.apiKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model: 'deepseek-chat',
+          messages: [{ role: 'user', content: message }],
+          max_tokens: 150
+        })
+      });
+      
+      const data = await response.json();
+      
+      if (data.error) {
+        return res.status(400).json({ error: data.error.message });
+      }
+      
+      res.json({ response: data.choices[0].message.content });
     } else {
       res.status(400).json({ error: 'Unsupported AI provider' });
     }
