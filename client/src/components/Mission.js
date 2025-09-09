@@ -1,13 +1,22 @@
 import React from 'react';
+import { useTheme } from '../contexts/ThemeContext';
 
 function Mission() {
+  const { theme } = useTheme();
+  
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div 
+      className="min-h-screen bg-gradient-to-br transition-all duration-300"
+      style={{ 
+        background: `linear-gradient(135deg, ${theme.backgroundColor}, ${theme.primaryColor}15)`,
+        color: theme.textColor 
+      }}
+    >
       <div className="container mx-auto px-6 py-16">
         {/* Hero Section */}
         <div className="text-center mb-16">
-          <h1 className="text-5xl font-bold text-gray-800 mb-6">Our Mission</h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+          <h1 className="text-5xl font-bold mb-6" style={{ color: theme.textColor }}>Our Mission</h1>
+          <p className="text-xl max-w-3xl mx-auto leading-relaxed" style={{ color: theme.textColor, opacity: 0.8 }}>
             We're dedicated to delivering exceptional quality and innovation that transforms lives and builds lasting relationships with our customers.
           </p>
         </div>
@@ -16,24 +25,24 @@ function Mission() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
           <div className="bg-white rounded-2xl shadow-xl p-8 text-center hover:transform hover:scale-105 transition duration-300">
             <div className="text-5xl mb-4">🎯</div>
-            <h3 className="text-2xl font-bold text-gray-800 mb-4">Our Vision</h3>
-            <p className="text-gray-600 leading-relaxed">
+            <h3 className="text-2xl font-bold mb-4" style={{ color: theme.primaryColor }}>Our Vision</h3>
+            <p className="leading-relaxed" style={{ color: theme.textColor, opacity: 0.7 }}>
               To be the leading provider of innovative solutions that enhance everyday life through quality, reliability, and exceptional service.
             </p>
           </div>
 
           <div className="bg-white rounded-2xl shadow-xl p-8 text-center hover:transform hover:scale-105 transition duration-300">
             <div className="text-5xl mb-4">💎</div>
-            <h3 className="text-2xl font-bold text-gray-800 mb-4">Our Values</h3>
-            <p className="text-gray-600 leading-relaxed">
+            <h3 className="text-2xl font-bold mb-4" style={{ color: theme.primaryColor }}>Our Values</h3>
+            <p className="leading-relaxed" style={{ color: theme.textColor, opacity: 0.7 }}>
               Integrity, excellence, and customer satisfaction drive everything we do. We believe in building trust through transparency and delivering on our promises.
             </p>
           </div>
 
           <div className="bg-white rounded-2xl shadow-xl p-8 text-center hover:transform hover:scale-105 transition duration-300">
             <div className="text-5xl mb-4">🚀</div>
-            <h3 className="text-2xl font-bold text-gray-800 mb-4">Our Goal</h3>
-            <p className="text-gray-600 leading-relaxed">
+            <h3 className="text-2xl font-bold mb-4" style={{ color: theme.primaryColor }}>Our Goal</h3>
+            <p className="leading-relaxed" style={{ color: theme.textColor, opacity: 0.7 }}>
               To continuously innovate and adapt, ensuring our products and services exceed expectations and create meaningful value for our customers.
             </p>
           </div>
@@ -42,7 +51,7 @@ function Mission() {
         {/* Story Section */}
         <div className="bg-white rounded-3xl shadow-2xl p-12 mb-16">
           <div className="max-w-4xl mx-auto">
-            <h2 className="text-3xl font-bold text-gray-800 mb-8 text-center">Our Story</h2>
+            <h2 className="text-3xl font-bold mb-8 text-center" style={{ color: theme.textColor }}>Our Story</h2>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
               <div>
                 <p className="text-gray-600 leading-relaxed mb-6">
@@ -55,7 +64,10 @@ function Mission() {
                   Today, we're proud to serve customers across multiple platforms, delivering products that enhance lives and create lasting satisfaction.
                 </p>
               </div>
-              <div className="bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl p-8 text-white">
+              <div 
+                className="rounded-2xl p-8 text-white transition-all duration-300"
+                style={{ background: `linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor})` }}
+              >
                 <h3 className="text-2xl font-bold mb-6">Key Milestones</h3>
                 <div className="space-y-4">
                   <div className="flex items-center">
@@ -82,23 +94,23 @@ function Mission() {
 
         {/* Team Section */}
         <div className="text-center">
-          <h2 className="text-3xl font-bold text-gray-800 mb-8">Our Commitment</h2>
+          <h2 className="text-3xl font-bold mb-8" style={{ color: theme.textColor }}>Our Commitment</h2>
           <div className="max-w-4xl mx-auto">
-            <p className="text-xl text-gray-600 leading-relaxed mb-8">
+            <p className="text-xl leading-relaxed mb-8" style={{ color: theme.textColor, opacity: 0.8 }}>
               Every decision we make is guided by our commitment to excellence and our responsibility to our customers, our team, and our community.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="bg-blue-600 text-white rounded-xl p-6">
+              <div className="text-white rounded-xl p-6" style={{ backgroundColor: theme.primaryColor }}>
                 <h4 className="text-xl font-semibold mb-2">Quality First</h4>
-                <p className="text-blue-100">Rigorous standards in everything we create</p>
+                <p className="opacity-80">Rigorous standards in everything we create</p>
               </div>
-              <div className="bg-purple-600 text-white rounded-xl p-6">
+              <div className="text-white rounded-xl p-6" style={{ backgroundColor: theme.secondaryColor }}>
                 <h4 className="text-xl font-semibold mb-2">Customer Focus</h4>
-                <p className="text-purple-100">Your satisfaction is our top priority</p>
+                <p className="opacity-80">Your satisfaction is our top priority</p>
               </div>
-              <div className="bg-green-600 text-white rounded-xl p-6">
+              <div className="text-white rounded-xl p-6" style={{ backgroundColor: theme.primaryColor, filter: 'hue-rotate(45deg)' }}>
                 <h4 className="text-xl font-semibold mb-2">Innovation</h4>
-                <p className="text-green-100">Continuously improving and evolving</p>
+                <p className="opacity-80">Continuously improving and evolving</p>
               </div>
             </div>
           </div>
