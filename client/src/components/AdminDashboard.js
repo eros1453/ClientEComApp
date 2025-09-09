@@ -17,7 +17,7 @@ function AdminDashboard({ setIsAdmin }) {
   useEffect(() => {
     fetchSettings();
     fetchAnalytics();
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fetchSettings = async () => {
     try {

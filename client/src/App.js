@@ -72,6 +72,21 @@ function App() {
           <Route path="/admin/login" element={<AdminLogin setIsAdmin={setIsAdmin} />} />
           <Route path="/admin/dashboard" element={<AdminDashboard setIsAdmin={setIsAdmin} />} />
         </Routes>
+        
+        {/* Admin Link Footer */}
+        <footer className="bg-gray-800 text-white py-4 mt-auto">
+          <div className="container mx-auto px-6 text-center">
+            <div className="flex justify-between items-center">
+              <p className="text-sm text-gray-400">© 2025 Professional Co. All rights reserved.</p>
+              <Link 
+                to="/admin/login" 
+                className="text-xs text-gray-400 hover:text-white transition duration-300"
+              >
+                Admin Access
+              </Link>
+            </div>
+          </div>
+        </footer>
       </div>
     </Router>
   );
