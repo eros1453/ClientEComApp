@@ -5,14 +5,14 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const rateLimit = require('express-rate-limit');
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 3001;
 
 // In-memory storage (in production, use a database)
 let adminSettings = {
   apiKey: '',
   aiProvider: 'openai',
   username: 'admin',
-  password: '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi' // password123
+  password: '$2b$10$kiKWNnn1luqUE7g4qrXoAuqsh.8q3b932c42a9rGp8oSHD6ibFUym' // password123
 };
 
 let chatRequests = [];
