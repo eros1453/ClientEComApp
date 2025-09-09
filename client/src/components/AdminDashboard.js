@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTheme } from '../contexts/ThemeContext';
 
 function AdminDashboard({ setIsAdmin }) {
+  const { refreshTheme } = useTheme();
   const [settings, setSettings] = useState({ 
     aiProvider: 'openai', 
     hasApiKey: false,
@@ -123,6 +125,8 @@ function AdminDashboard({ setIsAdmin }) {
         setNewApiKey('');
         setNewMailPassword('');
         fetchSettings();
+        // Refresh theme on main website
+        refreshTheme();
       } else {
         setMessage('Failed to save settings');
       }

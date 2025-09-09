@@ -1,29 +1,51 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useTheme } from '../contexts/ThemeContext';
 
 function Home() {
+  const { theme } = useTheme();
+  
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
+    <div 
+      className="min-h-screen bg-gradient-to-br transition-all duration-300"
+      style={{ 
+        background: `linear-gradient(135deg, ${theme.backgroundColor}, ${theme.primaryColor}15)`,
+        color: theme.textColor 
+      }}
+    >
       {/* Hero Section */}
       <div className="relative overflow-hidden">
         <div className="container mx-auto px-6 py-20">
           <div className="text-center">
-            <h1 className="text-6xl font-bold text-gray-800 mb-6 leading-tight">
-              Welcome to <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">Professional Co.</span>
+            <h1 className="text-6xl font-bold mb-6 leading-tight" style={{ color: theme.textColor }}>
+              Welcome to <span 
+                className="text-transparent bg-clip-text" 
+                style={{ background: `linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor})`, WebkitBackgroundClip: 'text' }}
+              >
+                Professional Co.
+              </span>
             </h1>
-            <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
+            <p className="text-xl mb-8 max-w-3xl mx-auto leading-relaxed" style={{ color: theme.textColor, opacity: 0.8 }}>
               Discover our premium products and services that enhance your lifestyle. We deliver excellence across multiple platforms including Amazon, eBay, Etsy, and more.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link 
                 to="/mission" 
-                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-4 px-8 rounded-lg transition duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1"
+                className="text-white font-semibold py-4 px-8 rounded-lg transition duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1"
+                style={{ backgroundColor: theme.primaryColor }}
+                onMouseEnter={(e) => e.target.style.backgroundColor = theme.secondaryColor}
+                onMouseLeave={(e) => e.target.style.backgroundColor = theme.primaryColor}
               >
                 Learn About Us
               </Link>
               <Link 
                 to="/contact" 
-                className="bg-white hover:bg-gray-50 text-blue-600 font-semibold py-4 px-8 rounded-lg border-2 border-blue-600 transition duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1"
+                className="font-semibold py-4 px-8 rounded-lg border-2 transition duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1"
+                style={{ 
+                  backgroundColor: theme.backgroundColor, 
+                  color: theme.primaryColor, 
+                  borderColor: theme.primaryColor 
+                }}
               >
                 Get In Touch
               </Link>
@@ -35,8 +57,8 @@ function Home() {
       {/* Features Section */}
       <div className="container mx-auto px-6 py-16">
         <div className="text-center mb-16">
-          <h2 className="text-4xl font-bold text-gray-800 mb-4">Why Choose Us?</h2>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+          <h2 className="text-4xl font-bold mb-4" style={{ color: theme.textColor }}>Why Choose Us?</h2>
+          <p className="text-xl max-w-2xl mx-auto" style={{ color: theme.textColor, opacity: 0.8 }}>
             We're committed to delivering exceptional value through innovation, quality, and outstanding customer service.
           </p>
         </div>
