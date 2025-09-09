@@ -42,8 +42,16 @@ const chatLimiter = rateLimit({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve static files from React app
-app.use(express.static(path.join(__dirname, 'client/build')));
+// Serve static files from React app with cache control
+app.use(express.static(path.join(__dirname, 'client/build'), {
+  setHeaders: (res, path) => {
+    if (path.endsWith('.html')) {
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+    }
+  }
+}));
 
 // Middleware to verify admin token
 const verifyToken = (req, res, next) => {
