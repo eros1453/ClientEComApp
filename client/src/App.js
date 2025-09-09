@@ -101,15 +101,19 @@ function ThemedApp({ isAdmin, setIsAdmin }) {
         
         {/* Admin Link Footer */}
         <footer 
-          className="text-white py-4 mt-auto transition-all duration-300"
-          style={{ backgroundColor: theme.textColor }}
+          className="py-4 mt-auto transition-all duration-300"
+          style={{ 
+            background: `linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor})`,
+            color: theme.backgroundColor
+          }}
         >
           <div className="container mx-auto px-6 text-center">
             <div className="flex justify-between items-center">
-              <p className="text-sm opacity-70">© 2025 Professional Co. All rights reserved.</p>
+              <p className="text-sm opacity-90">© 2025 Professional Co. All rights reserved.</p>
               <Link 
                 to="/admin/login" 
-                className="text-xs opacity-70 hover:opacity-100 transition duration-300"
+                className="text-xs opacity-75 hover:opacity-100 transition duration-300 hover:underline"
+                style={{ color: theme.backgroundColor }}
               >
                 Admin Access
               </Link>
