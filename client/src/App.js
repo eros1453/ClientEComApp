@@ -1,13 +1,36 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
 import Home from './components/Home';
 import History from './components/History';
 import Contact from './components/Contact';
 import Blog from './components/Blog';
 import Mission from './components/Mission';
+import AIChat from './components/AIChat';
+import AdminLogin from './components/AdminLogin';
+import AdminDashboard from './components/AdminDashboard';
 import './App.css';
 
 function App() {
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    const token = localStorage.getItem('adminToken');
+    if (token) {
+      // Verify token is still valid
+      fetch('/api/admin/settings', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      }).then(response => {
+        if (response.ok) {
+          setIsAdmin(true);
+        } else {
+          localStorage.removeItem('adminToken');
+        }
+      }).catch(() => {
+        localStorage.removeItem('adminToken');
+      });
+    }
+  }, []);
+
   return (
     <Router>
       <div className="min-h-screen bg-gray-100">
@@ -21,8 +44,12 @@ function App() {
                 <Link to="/" className="hover:text-blue-200 transition duration-300 font-medium">Home</Link>
                 <Link to="/mission" className="hover:text-blue-200 transition duration-300 font-medium">Mission</Link>
                 <Link to="/blog" className="hover:text-blue-200 transition duration-300 font-medium">Blog</Link>
+                <Link to="/chat" className="hover:text-blue-200 transition duration-300 font-medium">AI Chat</Link>
                 <Link to="/history" className="hover:text-blue-200 transition duration-300 font-medium">History</Link>
                 <Link to="/contact" className="hover:text-blue-200 transition duration-300 font-medium">Contact</Link>
+                {isAdmin && (
+                  <Link to="/admin/dashboard" className="bg-yellow-600 hover:bg-yellow-700 px-3 py-1 rounded transition duration-300 font-medium">Admin</Link>
+                )}
               </div>
               {/* Mobile menu button */}
               <div className="md:hidden">
@@ -39,8 +66,11 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/mission" element={<Mission />} />
           <Route path="/blog" element={<Blog />} />
+          <Route path="/chat" element={<AIChat />} />
           <Route path="/history" element={<History />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/admin/login" element={<AdminLogin setIsAdmin={setIsAdmin} />} />
+          <Route path="/admin/dashboard" element={<AdminDashboard setIsAdmin={setIsAdmin} />} />
         </Routes>
       </div>
     </Router>

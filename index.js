@@ -1,7 +1,28 @@
+require('dotenv').config();
 const express = require('express');
 const path = require('path');
+const jwt = require('jsonwebtoken');
+const bcrypt = require('bcryptjs');
+const rateLimit = require('express-rate-limit');
 const app = express();
 const PORT = process.env.PORT || 5000;
+
+// In-memory storage (in production, use a database)
+let adminSettings = {
+  apiKey: '',
+  aiProvider: 'openai',
+  username: 'admin',
+  password: '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi' // password123
+};
+
+let chatRequests = [];
+
+// Rate limiting for AI chat
+const chatLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10, // limit each IP to 10 requests per windowMs
+  message: { error: 'Too many chat requests, please try again later.' }
+});
 
 // Middleware
 app.use(express.json());
@@ -10,9 +31,138 @@ app.use(express.urlencoded({ extended: true }));
 // Serve static files from React app
 app.use(express.static(path.join(__dirname, 'client/build')));
 
+// Middleware to verify admin token
+const verifyToken = (req, res, next) => {
+  const token = req.headers.authorization?.split(' ')[1];
+  
+  if (!token) {
+    return res.status(401).json({ error: 'No token provided' });
+  }
+  
+  try {
+    const decoded = jwt.verify(token, 'your-secret-key');
+    req.user = decoded;
+    next();
+  } catch (error) {
+    return res.status(401).json({ error: 'Invalid token' });
+  }
+};
+
 // API routes
 app.get('/api/test', (req, res) => {
   res.json({ message: 'Backend API is working!' });
+});
+
+// Admin login
+app.post('/api/admin/login', async (req, res) => {
+  const { username, password } = req.body;
+  
+  if (username === adminSettings.username && await bcrypt.compare(password, adminSettings.password)) {
+    const token = jwt.sign({ username }, 'your-secret-key', { expiresIn: '24h' });
+    res.json({ token, message: 'Login successful' });
+  } else {
+    res.status(401).json({ error: 'Invalid credentials' });
+  }
+});
+
+// Get admin settings
+app.get('/api/admin/settings', verifyToken, (req, res) => {
+  res.json({
+    aiProvider: adminSettings.aiProvider,
+    hasApiKey: !!adminSettings.apiKey
+  });
+});
+
+// Update admin settings
+app.post('/api/admin/settings', verifyToken, (req, res) => {
+  const { apiKey, aiProvider } = req.body;
+  
+  if (apiKey) adminSettings.apiKey = apiKey;
+  if (aiProvider) adminSettings.aiProvider = aiProvider;
+  
+  res.json({ message: 'Settings updated successfully' });
+});
+
+// Get chat analytics
+app.get('/api/admin/analytics', verifyToken, (req, res) => {
+  const last24h = Date.now() - (24 * 60 * 60 * 1000);
+  const recentRequests = chatRequests.filter(req => req.timestamp > last24h);
+  
+  res.json({
+    totalRequests: chatRequests.length,
+    last24h: recentRequests.length,
+    currentProvider: adminSettings.aiProvider
+  });
+});
+
+// AI Chat endpoint
+app.post('/api/chat', chatLimiter, async (req, res) => {
+  const { message } = req.body;
+  
+  if (!adminSettings.apiKey) {
+    return res.status(400).json({ error: 'AI service not configured. Please contact admin.' });
+  }
+  
+  // Log the request
+  chatRequests.push({
+    timestamp: Date.now(),
+    message: message.substring(0, 100) + '...',
+    provider: adminSettings.aiProvider
+  });
+  
+  try {
+    let response;
+    
+    if (adminSettings.aiProvider === 'openai') {
+      response = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${adminSettings.apiKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model: 'gpt-3.5-turbo',
+          messages: [{ role: 'user', content: message }],
+          max_tokens: 150
+        })
+      });
+      
+      const data = await response.json();
+      
+      if (data.error) {
+        return res.status(400).json({ error: data.error.message });
+      }
+      
+      res.json({ response: data.choices[0].message.content });
+    } else if (adminSettings.aiProvider === 'anthropic') {
+      response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'x-api-key': adminSettings.apiKey,
+          'Content-Type': 'application/json',
+          'anthropic-version': '2023-06-01'
+        },
+        body: JSON.stringify({
+          model: 'claude-3-haiku-20240307',
+          max_tokens: 150,
+          messages: [{ role: 'user', content: message }]
+        })
+      });
+      
+      const data = await response.json();
+      
+      if (data.error) {
+        return res.status(400).json({ error: data.error.message });
+      }
+      
+      res.json({ response: data.content[0].text });
+    } else {
+      res.status(400).json({ error: 'Unsupported AI provider' });
+    }
+  } catch (error) {
+    console.error('Chat error:', error);
+    res.status(500).json({ error: 'Failed to process chat request' });
+  }
 });
 
 // Serve React app for all other routes
