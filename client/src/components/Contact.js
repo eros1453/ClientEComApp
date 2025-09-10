@@ -1,8 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
 
 function Contact() {
   const { theme } = useTheme();
+  const [companyInfo, setCompanyInfo] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    address: '',
+    website: '',
+    description: ''
+  });
   
   const [formData, setFormData] = useState({
     name: '',
@@ -11,6 +19,29 @@ function Contact() {
     message: ''
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
+
+  useEffect(() => {
+    fetchCompanyInfo();
+  }, []);
+
+  const fetchCompanyInfo = async () => {
+    try {
+      const response = await fetch('/api/company');
+      if (response.ok) {
+        const data = await response.json();
+        setCompanyInfo(data.companyInfo || {
+          name: '',
+          email: '',
+          phone: '',
+          address: '',
+          website: '',
+          description: ''
+        });
+      }
+    } catch (error) {
+      console.error('Failed to fetch company info:', error);
+    }
+  };
 
   const handleChange = (e) => {
     setFormData({
@@ -135,57 +166,69 @@ function Contact() {
           <div className="space-y-8">
             {/* Office Locations */}
             <div className="bg-white rounded-2xl shadow-xl p-8">
-              <h3 className="text-2xl font-bold text-gray-800 mb-6">Our Locations</h3>
+              <h3 className="text-2xl font-bold mb-6" style={{ color: theme.textColor }}>
+              {companyInfo.name ? `${companyInfo.name} Location` : 'Our Locations'}
+            </h3>
               
               <div className="space-y-6">
-                <div className="flex items-start">
-                  <div className="text-2xl mr-4">🏢</div>
-                  <div>
-                    <h4 className="text-lg font-semibold text-gray-800 mb-1">Main Office</h4>
-                    <p className="text-gray-600">123 Professional Ave</p>
-                    <p className="text-gray-600">Business District, NY 10001</p>
+                {companyInfo.address && (
+                  <div className="flex items-start">
+                    <div className="text-2xl mr-4">🏢</div>
+                    <div>
+                      <h4 className="text-lg font-semibold mb-1" style={{ color: theme.textColor }}>
+                        {companyInfo.name || 'Main Office'}
+                      </h4>
+                      {companyInfo.address.split('\n').map((line, index) => (
+                        <p key={index} style={{ color: theme.textColor, opacity: 0.8 }}>{line}</p>
+                      ))}
+                    </div>
                   </div>
-                </div>
-                
-                <div className="flex items-start">
-                  <div className="text-2xl mr-4">📦</div>
-                  <div>
-                    <h4 className="text-lg font-semibold text-gray-800 mb-1">Warehouse & Distribution</h4>
-                    <p className="text-gray-600">456 Industrial Rd</p>
-                    <p className="text-gray-600">Logistics Center, NJ 07001</p>
-                  </div>
-                </div>
+                )}
               </div>
             </div>
 
             {/* Contact Methods */}
             <div className="bg-white rounded-2xl shadow-xl p-8">
-              <h3 className="text-2xl font-bold text-gray-800 mb-6">Get In Touch</h3>
+              <h3 className="text-2xl font-bold mb-6" style={{ color: theme.textColor }}>Get In Touch</h3>
               
               <div className="space-y-4">
-                <div className="flex items-center">
-                  <div className="text-xl mr-4">📞</div>
-                  <div>
-                    <span className="font-medium text-gray-800">Phone:</span>
-                    <span className="text-gray-600 ml-2">+1 (555) 123-4567</span>
+                {companyInfo.phone && (
+                  <div className="flex items-center">
+                    <div className="text-xl mr-4">📞</div>
+                    <div>
+                      <span className="font-medium" style={{ color: theme.textColor }}>Phone:</span>
+                      <span className="ml-2" style={{ color: theme.textColor, opacity: 0.8 }}>{companyInfo.phone}</span>
+                    </div>
                   </div>
-                </div>
+                )}
                 
-                <div className="flex items-center">
-                  <div className="text-xl mr-4">✉️</div>
-                  <div>
-                    <span className="font-medium text-gray-800">Email:</span>
-                    <span className="text-gray-600 ml-2">hello@professionalco.com</span>
+                {companyInfo.email && (
+                  <div className="flex items-center">
+                    <div className="text-xl mr-4">✉️</div>
+                    <div>
+                      <span className="font-medium" style={{ color: theme.textColor }}>Email:</span>
+                      <span className="ml-2" style={{ color: theme.textColor, opacity: 0.8 }}>{companyInfo.email}</span>
+                    </div>
                   </div>
-                </div>
+                )}
                 
-                <div className="flex items-center">
-                  <div className="text-xl mr-4">🕒</div>
-                  <div>
-                    <span className="font-medium text-gray-800">Business Hours:</span>
-                    <span className="text-gray-600 ml-2">Mon-Fri 9AM-6PM EST</span>
+                {companyInfo.website && (
+                  <div className="flex items-center">
+                    <div className="text-xl mr-4">🌐</div>
+                    <div>
+                      <span className="font-medium" style={{ color: theme.textColor }}>Website:</span>
+                      <a 
+                        href={companyInfo.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ml-2 hover:underline"
+                        style={{ color: theme.primaryColor }}
+                      >
+                        {companyInfo.website}
+                      </a>
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             </div>
 
