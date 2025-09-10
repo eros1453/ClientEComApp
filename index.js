@@ -95,7 +95,7 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 // Serve static files from React app with cache control
 app.use(express.static(path.join(__dirname, 'client/build'), {
   setHeaders: (res, path) => {
-    if (path.endsWith('.html')) {
+    if (path.endsWith('.html') || path.endsWith('.js') || path.endsWith('.css')) {
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.setHeader('Pragma', 'no-cache');
       res.setHeader('Expires', '0');

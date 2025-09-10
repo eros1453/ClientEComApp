@@ -49,13 +49,20 @@ function ThemedApp({ isAdmin, setIsAdmin }) {
   });
 
   useEffect(() => {
-    // Fetch company information
-    fetch('/api/company')
+    // Fetch company information with cache busting
+    const timestamp = new Date().getTime();
+    fetch(`/api/company?t=${timestamp}`, {
+      cache: 'no-cache',
+      headers: {
+        'Cache-Control': 'no-cache'
+      }
+    })
       .then(response => response.json())
       .then(data => {
-        if (data.companyInfo) {
+        console.log('Fetched company data:', data);
+        if (data.companyInfo && data.companyInfo.name) {
           setCompanyInfo({
-            name: data.companyInfo.name || 'Professional Co.',
+            name: data.companyInfo.name,
             logo: data.companyInfo.logo || ''
           });
         }
