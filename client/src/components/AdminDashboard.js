@@ -36,6 +36,34 @@ function AdminDashboard({ setIsAdmin }) {
       email: '',
       website: '',
       description: ''
+    },
+    pageContent: {
+      home: {
+        heroTitle: 'Welcome to {companyName}',
+        heroDescription: 'Discover our premium products and services that enhance your lifestyle.',
+        whyChooseTitle: 'Why Choose Us?',
+        whyChooseDescription: 'We\'re committed to delivering exceptional value.',
+        features: [
+          { icon: '🌟', title: 'Premium Quality', description: 'Every product meets our standards.' },
+          { icon: '🚚', title: 'Fast Delivery', description: 'Quick and reliable shipping.' },
+          { icon: '💬', title: 'Expert Support', description: 'Our team is here to help.' }
+        ]
+      },
+      mission: {
+        title: 'Our Mission',
+        subtitle: 'We\'re dedicated to delivering exceptional quality.',
+        vision: { title: 'Our Vision', description: 'To be the leading provider of innovative solutions.' },
+        values: { title: 'Our Values', description: 'Integrity, excellence, and customer satisfaction.' },
+        goal: { title: 'Our Goal', description: 'To continuously innovate and adapt.' },
+        story: 'Founded with a vision to make a difference...'
+      },
+      history: {
+        title: 'Our Journey',
+        subtitle: 'From humble beginnings to industry leadership.',
+        timeline: [
+          { year: '2018', title: 'Company Founded', description: 'Started with a small team.', icon: '🚀' }
+        ]
+      }
     }
   });
   const [newApiKey, setNewApiKey] = useState('');
@@ -121,7 +149,8 @@ function AdminDashboard({ setIsAdmin }) {
         theme: settings.theme,
         customAiInstructions: settings.customAiInstructions,
         customApiConfig: settings.customApiConfig,
-        companyInfo: settings.companyInfo
+        companyInfo: settings.companyInfo,
+        pageContent: settings.pageContent
       };
       
       if (newApiKey) updateData.apiKey = newApiKey;
@@ -247,6 +276,7 @@ function AdminDashboard({ setIsAdmin }) {
               {[
                 { id: 'ai', label: 'AI Configuration', icon: '🤖' },
                 { id: 'company', label: 'Company Info', icon: '🏢' },
+                { id: 'pages', label: 'Page Content', icon: '📄' },
                 { id: 'theme', label: 'Theme & Layout', icon: '🎨' },
                 { id: 'backend', label: 'Backend Settings', icon: '⚙️' },
                 { id: 'analytics', label: 'Analytics', icon: '📊' }
@@ -438,6 +468,151 @@ function AdminDashboard({ setIsAdmin }) {
               >
                 {loading ? 'Saving...' : 'Save AI Settings'}
               </button>
+            </div>
+          )}
+
+          {/* Page Content Tab */}
+          {activeTab === 'pages' && (
+            <div className="bg-white rounded-2xl shadow-xl p-8">
+              <h2 className="text-2xl font-bold text-gray-800 mb-6">Page Content Management</h2>
+              
+              {/* Home Page Content */}
+              <div className="mb-8">
+                <h3 className="text-xl font-semibold text-gray-700 mb-4">🏠 Home Page</h3>
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Hero Title</label>
+                    <input
+                      type="text"
+                      value={settings.pageContent.home.heroTitle}
+                      onChange={(e) => setSettings({
+                        ...settings,
+                        pageContent: {
+                          ...settings.pageContent,
+                          home: { ...settings.pageContent.home, heroTitle: e.target.value }
+                        }
+                      })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      placeholder="Welcome to {companyName}"
+                    />
+                    <p className="text-sm text-gray-500 mt-1">Use {companyName} to insert your company name</p>
+                  </div>
+                  
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Hero Description</label>
+                    <textarea
+                      value={settings.pageContent.home.heroDescription}
+                      onChange={(e) => setSettings({
+                        ...settings,
+                        pageContent: {
+                          ...settings.pageContent,
+                          home: { ...settings.pageContent.home, heroDescription: e.target.value }
+                        }
+                      })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      rows="3"
+                      placeholder="Discover our premium products and services..."
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Mission Page Content */}
+              <div className="mb-8">
+                <h3 className="text-xl font-semibold text-gray-700 mb-4">🎯 Mission Page</h3>
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Mission Title</label>
+                    <input
+                      type="text"
+                      value={settings.pageContent.mission.title}
+                      onChange={(e) => setSettings({
+                        ...settings,
+                        pageContent: {
+                          ...settings.pageContent,
+                          mission: { ...settings.pageContent.mission, title: e.target.value }
+                        }
+                      })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      placeholder="Our Mission"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Mission Subtitle</label>
+                    <textarea
+                      value={settings.pageContent.mission.subtitle}
+                      onChange={(e) => setSettings({
+                        ...settings,
+                        pageContent: {
+                          ...settings.pageContent,
+                          mission: { ...settings.pageContent.mission, subtitle: e.target.value }
+                        }
+                      })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      rows="2"
+                      placeholder="We're dedicated to delivering exceptional quality..."
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Company Story</label>
+                    <textarea
+                      value={settings.pageContent.mission.story}
+                      onChange={(e) => setSettings({
+                        ...settings,
+                        pageContent: {
+                          ...settings.pageContent,
+                          mission: { ...settings.pageContent.mission, story: e.target.value }
+                        }
+                      })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      rows="6"
+                      placeholder="Founded with a vision to make a difference..."
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* History Page Content */}
+              <div className="mb-8">
+                <h3 className="text-xl font-semibold text-gray-700 mb-4">📚 History Page</h3>
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">History Title</label>
+                    <input
+                      type="text"
+                      value={settings.pageContent.history.title}
+                      onChange={(e) => setSettings({
+                        ...settings,
+                        pageContent: {
+                          ...settings.pageContent,
+                          history: { ...settings.pageContent.history, title: e.target.value }
+                        }
+                      })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      placeholder="Our Journey"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">History Subtitle</label>
+                    <textarea
+                      value={settings.pageContent.history.subtitle}
+                      onChange={(e) => setSettings({
+                        ...settings,
+                        pageContent: {
+                          ...settings.pageContent,
+                          history: { ...settings.pageContent.history, subtitle: e.target.value }
+                        }
+                      })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      rows="2"
+                      placeholder="From humble beginnings to industry leadership..."
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
           )}
 
