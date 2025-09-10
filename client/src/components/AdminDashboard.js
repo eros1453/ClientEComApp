@@ -7,6 +7,7 @@ function AdminDashboard({ setIsAdmin }) {
   const [settings, setSettings] = useState({ 
     aiProvider: 'openai', 
     hasApiKey: false,
+    customAiInstructions: '',
     theme: {
       primaryColor: '#3B82F6',
       secondaryColor: '#8B5CF6',
@@ -20,6 +21,15 @@ function AdminDashboard({ setIsAdmin }) {
       smtpUser: '',
       fromEmail: '',
       hasPassword: false
+    },
+    companyInfo: {
+      name: '',
+      logo: '',
+      address: '',
+      phone: '',
+      email: '',
+      website: '',
+      description: ''
     }
   });
   const [newApiKey, setNewApiKey] = useState('');
@@ -179,6 +189,7 @@ function AdminDashboard({ setIsAdmin }) {
             <nav className="-mb-px flex space-x-8 px-8 pt-4">
               {[
                 { id: 'ai', label: 'AI Configuration', icon: '🤖' },
+                { id: 'company', label: 'Company Info', icon: '🏢' },
                 { id: 'theme', label: 'Theme & Layout', icon: '🎨' },
                 { id: 'backend', label: 'Backend Settings', icon: '⚙️' },
                 { id: 'analytics', label: 'Analytics', icon: '📊' }
@@ -262,6 +273,23 @@ function AdminDashboard({ setIsAdmin }) {
                 </p>
               </div>
 
+              {/* Custom AI Instructions */}
+              <div className="mb-6">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Custom AI Instructions
+                </label>
+                <textarea
+                  value={settings.customAiInstructions}
+                  onChange={(e) => setSettings({ ...settings, customAiInstructions: e.target.value })}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  rows="4"
+                  placeholder="Enter custom instructions for your AI assistant (e.g., tone, personality, specific knowledge areas, response style, etc.)"
+                />
+                <p className="text-sm text-gray-500 mt-2">
+                  These instructions will be sent to the AI with every chat message to customize its behavior and responses.
+                </p>
+              </div>
+
               {message && (
                 <div className={`mb-4 px-4 py-3 rounded-lg ${
                   message.includes('success') ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'
@@ -276,6 +304,180 @@ function AdminDashboard({ setIsAdmin }) {
                 className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-semibold py-3 px-4 rounded-lg transition duration-300"
               >
                 {loading ? 'Saving...' : 'Save AI Settings'}
+              </button>
+            </div>
+          )}
+
+          {/* Company Info Tab */}
+          {activeTab === 'company' && (
+            <div className="bg-white rounded-2xl shadow-xl p-8">
+              <h2 className="text-2xl font-bold text-gray-800 mb-6">Company Information</h2>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Company Name */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Company Name
+                  </label>
+                  <input
+                    type="text"
+                    value={settings.companyInfo.name}
+                    onChange={(e) => setSettings({ 
+                      ...settings, 
+                      companyInfo: { ...settings.companyInfo, name: e.target.value }
+                    })}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="Your Company Name"
+                  />
+                </div>
+
+                {/* Company Email */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Company Email
+                  </label>
+                  <input
+                    type="email"
+                    value={settings.companyInfo.email}
+                    onChange={(e) => setSettings({ 
+                      ...settings, 
+                      companyInfo: { ...settings.companyInfo, email: e.target.value }
+                    })}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="contact@company.com"
+                  />
+                </div>
+
+                {/* Phone Number */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Phone Number
+                  </label>
+                  <input
+                    type="tel"
+                    value={settings.companyInfo.phone}
+                    onChange={(e) => setSettings({ 
+                      ...settings, 
+                      companyInfo: { ...settings.companyInfo, phone: e.target.value }
+                    })}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="+1 (555) 123-4567"
+                  />
+                </div>
+
+                {/* Website */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Website URL
+                  </label>
+                  <input
+                    type="url"
+                    value={settings.companyInfo.website}
+                    onChange={(e) => setSettings({ 
+                      ...settings, 
+                      companyInfo: { ...settings.companyInfo, website: e.target.value }
+                    })}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="https://yourcompany.com"
+                  />
+                </div>
+              </div>
+
+              {/* Logo URL */}
+              <div className="mt-6">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Company Logo URL
+                </label>
+                <input
+                  type="url"
+                  value={settings.companyInfo.logo}
+                  onChange={(e) => setSettings({ 
+                    ...settings, 
+                    companyInfo: { ...settings.companyInfo, logo: e.target.value }
+                  })}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="https://yourcompany.com/logo.png"
+                />
+                <p className="text-sm text-gray-500 mt-2">
+                  Enter a URL to your company logo image. Recommended size: 200x60px.
+                </p>
+              </div>
+
+              {/* Address */}
+              <div className="mt-6">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Company Address
+                </label>
+                <textarea
+                  value={settings.companyInfo.address}
+                  onChange={(e) => setSettings({ 
+                    ...settings, 
+                    companyInfo: { ...settings.companyInfo, address: e.target.value }
+                  })}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  rows="3"
+                  placeholder="123 Main Street&#10;City, State 12345&#10;Country"
+                />
+              </div>
+
+              {/* Company Description */}
+              <div className="mt-6">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Company Description
+                </label>
+                <textarea
+                  value={settings.companyInfo.description}
+                  onChange={(e) => setSettings({ 
+                    ...settings, 
+                    companyInfo: { ...settings.companyInfo, description: e.target.value }
+                  })}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  rows="4"
+                  placeholder="Brief description of your company, what you do, your mission, etc."
+                />
+              </div>
+
+              {/* Company Info Preview */}
+              {(settings.companyInfo.name || settings.companyInfo.logo) && (
+                <div className="mt-8 bg-gray-50 rounded-lg p-6">
+                  <h3 className="text-lg font-semibold text-gray-800 mb-4">Preview</h3>
+                  <div className="flex items-center space-x-4">
+                    {settings.companyInfo.logo && (
+                      <img 
+                        src={settings.companyInfo.logo} 
+                        alt="Company Logo" 
+                        className="h-12 w-auto"
+                        onError={(e) => {
+                          e.target.style.display = 'none';
+                        }}
+                      />
+                    )}
+                    <div>
+                      {settings.companyInfo.name && (
+                        <h4 className="text-xl font-bold text-gray-800">{settings.companyInfo.name}</h4>
+                      )}
+                      {settings.companyInfo.description && (
+                        <p className="text-gray-600 text-sm mt-1">{settings.companyInfo.description.substring(0, 100)}...</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {message && (
+                <div className={`mt-6 px-4 py-3 rounded-lg ${
+                  message.includes('success') ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'
+                }`}>
+                  {message}
+                </div>
+              )}
+
+              <button
+                onClick={handleSaveSettings}
+                disabled={loading}
+                className="w-full mt-6 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-semibold py-3 px-4 rounded-lg transition duration-300"
+              >
+                {loading ? 'Saving...' : 'Save Company Information'}
               </button>
             </div>
           )}
