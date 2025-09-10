@@ -9,6 +9,13 @@ const fs = require('fs');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Check for required admin credentials
+if (!process.env.ADMIN_PASSWORD_HASH) {
+  console.error('FATAL: ADMIN_PASSWORD_HASH environment variable is required for security.');
+  console.error('Please set up admin credentials using Replit secrets.');
+  process.exit(1);
+}
+
 // In-memory storage (in production, use a database)
 let adminSettings = {
   apiKey: '',
@@ -19,8 +26,8 @@ let adminSettings = {
     key: '',
     description: ''
   },
-  username: 'admin',
-  password: '$2b$10$kiKWNnn1luqUE7g4qrXoAuqsh.8q3b932c42a9rGp8oSHD6ibFUym', // password123
+  username: process.env.ADMIN_USERNAME || 'admin',
+  password: process.env.ADMIN_PASSWORD_HASH || '',
   theme: {
     primaryColor: '#3B82F6',
     secondaryColor: '#8B5CF6', 
