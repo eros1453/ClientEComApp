@@ -296,12 +296,18 @@ app.get('/api/company', (req, res) => {
       name: '',
       logo: '',
       address: '',
+      warehouseAddress: '',
       phone: '',
       email: '',
       website: '',
       description: ''
     }
   });
+});
+
+// Public endpoint to get page content (no auth required)
+app.get('/api/page-content', (req, res) => {
+  res.json(adminSettings.pageContent);
 });
 
 // AI Chat endpoint

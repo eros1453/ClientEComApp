@@ -1,59 +1,33 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
 
 function History() {
   const { theme } = useTheme();
-  
-  const timelineEvents = [
-    {
-      year: "2018",
-      title: "Company Founded",
-      description: "Started with a small team and big dreams to revolutionize the industry.",
-      icon: "🚀"
-    },
-    {
-      year: "2019",
-      title: "First Product Launch",
-      description: "Successfully launched our flagship product line with overwhelming positive response.",
-      icon: "📦"
-    },
-    {
-      year: "2020",
-      title: "Digital Expansion",
-      description: "Expanded to multiple online platforms including Amazon, eBay, and Etsy.",
-      icon: "🌐"
-    },
-    {
-      year: "2021",
-      title: "Customer Milestone",
-      description: "Reached 10,000+ satisfied customers across all platforms.",
-      icon: "🎯"
-    },
-    {
-      year: "2022",
-      title: "Quality Recognition",
-      description: "Received industry awards for product quality and customer service excellence.",
-      icon: "🏆"
-    },
-    {
-      year: "2023",
-      title: "Innovation Focus",
-      description: "Invested heavily in R&D to bring cutting-edge solutions to market.",
-      icon: "💡"
-    },
-    {
-      year: "2024",
-      title: "Global Reach",
-      description: "Expanded internationally, serving customers in over 25 countries.",
-      icon: "🌍"
-    },
-    {
-      year: "2025",
-      title: "Future Vision",
-      description: "Continuing to innovate and lead the industry with sustainable practices.",
-      icon: "🔮"
+  const [pageContent, setPageContent] = useState({
+    history: {
+      title: 'Our Journey',
+      subtitle: 'From humble beginnings to industry leadership.',
+      timeline: [
+        { year: '2018', title: 'Company Founded', description: 'Started with a small team.', icon: '🚀' }
+      ]
     }
-  ];
+  });
+
+  useEffect(() => {
+    // Fetch page content
+    fetch('/api/page-content')
+      .then(response => response.json())
+      .then(data => {
+        if (data && data.history) {
+          setPageContent({
+            history: data.history
+          });
+        }
+      })
+      .catch(error => {
+        console.log('Could not fetch page content:', error);
+      });
+  }, []);
 
   return (
     <div 
@@ -66,9 +40,9 @@ function History() {
       <div className="container mx-auto px-6 py-16">
         {/* Header */}
         <div className="text-center mb-16">
-          <h1 className="text-5xl font-bold mb-6" style={{ color: theme.textColor }}>Our Journey</h1>
+          <h1 className="text-5xl font-bold mb-6" style={{ color: theme.textColor }}>{pageContent.history.title}</h1>
           <p className="text-xl max-w-3xl mx-auto leading-relaxed" style={{ color: theme.textColor, opacity: 0.8 }}>
-            From humble beginnings to industry leadership, our story is one of passion, innovation, and unwavering commitment to excellence.
+            {pageContent.history.subtitle}
           </p>
         </div>
 
@@ -81,7 +55,7 @@ function History() {
               style={{ background: `linear-gradient(to bottom, ${theme.primaryColor}, ${theme.secondaryColor})` }}
             ></div>
             
-            {timelineEvents.map((event, index) => (
+            {pageContent.history.timeline.map((event, index) => (
               <div key={index} className="relative flex items-center mb-12">
                 {/* Timeline dot */}
                 <div 
