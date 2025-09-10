@@ -115,7 +115,10 @@ function AdminDashboard({ setIsAdmin }) {
       const token = localStorage.getItem('adminToken');
       const updateData = {
         aiProvider: settings.aiProvider,
-        theme: settings.theme
+        theme: settings.theme,
+        customAiInstructions: settings.customAiInstructions,
+        customApiConfig: settings.customApiConfig,
+        companyInfo: settings.companyInfo
       };
       
       if (newApiKey) updateData.apiKey = newApiKey;
