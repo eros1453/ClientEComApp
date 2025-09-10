@@ -198,7 +198,13 @@ app.get('/api/company', (req, res) => {
 app.post('/api/chat', chatLimiter, async (req, res) => {
   const { message } = req.body;
   
-  if (!adminSettings.apiKey) {
+  // Check if API is configured
+  const isCustom = adminSettings.aiProvider === 'custom';
+  const hasValidConfig = isCustom 
+    ? (adminSettings.customApiConfig.url && adminSettings.customApiConfig.key)
+    : !!adminSettings.apiKey;
+  
+  if (!hasValidConfig) {
     return res.status(400).json({ error: 'AI service not configured. Please contact admin.' });
   }
   
@@ -304,6 +310,46 @@ app.post('/api/chat', chatLimiter, async (req, res) => {
       }
       
       res.json({ response: data.choices[0].message.content });
+    } else if (adminSettings.aiProvider === 'custom') {
+      // Custom API endpoint
+      response = await fetch(adminSettings.customApiConfig.url, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${adminSettings.customApiConfig.key}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          messages: messages,
+          max_tokens: 150
+        })
+      });
+      
+      const data = await response.json();
+      
+      if (data.error) {
+        return res.status(400).json({ error: data.error.message || data.error });
+      }
+      
+      // Try to extract response from common API formats
+      let responseText = '';
+      if (data.choices && data.choices[0] && data.choices[0].message) {
+        // OpenAI format
+        responseText = data.choices[0].message.content;
+      } else if (data.content && data.content[0] && data.content[0].text) {
+        // Anthropic format
+        responseText = data.content[0].text;
+      } else if (data.response) {
+        // Simple response format
+        responseText = data.response;
+      } else if (data.message) {
+        // Alternative message format
+        responseText = data.message;
+      } else {
+        // Fallback - try to use the whole response as text
+        responseText = typeof data === 'string' ? data : JSON.stringify(data);
+      }
+      
+      res.json({ response: responseText });
     } else {
       res.status(400).json({ error: 'Unsupported AI provider' });
     }
