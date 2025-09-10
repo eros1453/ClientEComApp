@@ -8,6 +8,7 @@ function Contact() {
     email: '',
     phone: '',
     address: '',
+    warehouseAddress: '',
     website: '',
     description: ''
   });
@@ -34,6 +35,7 @@ function Contact() {
           email: '',
           phone: '',
           address: '',
+          warehouseAddress: '',
           website: '',
           description: ''
         });
@@ -167,7 +169,7 @@ function Contact() {
             {/* Office Locations */}
             <div className="bg-white rounded-2xl shadow-xl p-8">
               <h3 className="text-2xl font-bold mb-6" style={{ color: theme.textColor }}>
-              {companyInfo.name ? `${companyInfo.name} Location` : 'Our Locations'}
+              {companyInfo.name ? `${companyInfo.name} Locations` : 'Our Locations'}
             </h3>
               
               <div className="space-y-6">
@@ -176,9 +178,23 @@ function Contact() {
                     <div className="text-2xl mr-4">🏢</div>
                     <div>
                       <h4 className="text-lg font-semibold mb-1" style={{ color: theme.textColor }}>
-                        {companyInfo.name || 'Main Office'}
+                        Main Office
                       </h4>
                       {companyInfo.address.split('\n').map((line, index) => (
+                        <p key={index} style={{ color: theme.textColor, opacity: 0.8 }}>{line}</p>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                
+                {companyInfo.warehouseAddress && (
+                  <div className="flex items-start">
+                    <div className="text-2xl mr-4">📦</div>
+                    <div>
+                      <h4 className="text-lg font-semibold mb-1" style={{ color: theme.textColor }}>
+                        Warehouse & Fulfillment
+                      </h4>
+                      {companyInfo.warehouseAddress.split('\n').map((line, index) => (
                         <p key={index} style={{ color: theme.textColor, opacity: 0.8 }}>{line}</p>
                       ))}
                     </div>
