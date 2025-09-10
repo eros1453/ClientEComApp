@@ -31,6 +31,7 @@ function AdminDashboard({ setIsAdmin }) {
       name: '',
       logo: '',
       address: '',
+      warehouseAddress: '',
       phone: '',
       email: '',
       website: '',
@@ -566,6 +567,26 @@ function AdminDashboard({ setIsAdmin }) {
                   rows="3"
                   placeholder="123 Main Street&#10;City, State 12345&#10;Country"
                 />
+              </div>
+
+              {/* Warehouse Address */}
+              <div className="mt-6">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Warehouse Address
+                </label>
+                <textarea
+                  value={settings.companyInfo.warehouseAddress}
+                  onChange={(e) => setSettings({ 
+                    ...settings, 
+                    companyInfo: { ...settings.companyInfo, warehouseAddress: e.target.value }
+                  })}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  rows="3"
+                  placeholder="456 Warehouse Ave&#10;Industrial District&#10;City, State 12345"
+                />
+                <p className="text-sm text-gray-500 mt-2">
+                  Enter your warehouse or fulfillment center address for shipping and logistics.
+                </p>
               </div>
 
               {/* Company Description */}

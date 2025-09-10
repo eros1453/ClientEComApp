@@ -39,6 +39,7 @@ let adminSettings = {
     name: '',
     logo: '',
     address: '',
+    warehouseAddress: '',
     phone: '',
     email: '',
     website: '',
