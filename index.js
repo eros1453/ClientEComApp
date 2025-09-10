@@ -11,6 +11,7 @@ const PORT = process.env.PORT || 5000;
 let adminSettings = {
   apiKey: '',
   aiProvider: 'openai',
+  customAiInstructions: '',
   username: 'admin',
   password: '$2b$10$kiKWNnn1luqUE7g4qrXoAuqsh.8q3b932c42a9rGp8oSHD6ibFUym', // password123
   theme: {
@@ -26,6 +27,15 @@ let adminSettings = {
     smtpUser: '',
     smtpPassword: '',
     fromEmail: ''
+  },
+  companyInfo: {
+    name: '',
+    logo: '',
+    address: '',
+    phone: '',
+    email: '',
+    website: '',
+    description: ''
   }
 };
 
@@ -92,6 +102,7 @@ app.get('/api/admin/settings', verifyToken, (req, res) => {
   res.json({
     aiProvider: adminSettings.aiProvider,
     hasApiKey: !!adminSettings.apiKey,
+    customAiInstructions: adminSettings.customAiInstructions || '',
     theme: adminSettings.theme,
     mailSettings: {
       smtpHost: adminSettings.mailSettings.smtpHost,
@@ -99,19 +110,32 @@ app.get('/api/admin/settings', verifyToken, (req, res) => {
       smtpUser: adminSettings.mailSettings.smtpUser,
       fromEmail: adminSettings.mailSettings.fromEmail,
       hasPassword: !!adminSettings.mailSettings.smtpPassword
+    },
+    companyInfo: adminSettings.companyInfo || {
+      name: '',
+      logo: '',
+      address: '',
+      phone: '',
+      email: '',
+      website: '',
+      description: ''
     }
   });
 });
 
 // Update admin settings
 app.post('/api/admin/settings', verifyToken, (req, res) => {
-  const { apiKey, aiProvider, theme, mailSettings } = req.body;
+  const { apiKey, aiProvider, theme, mailSettings, customAiInstructions, companyInfo } = req.body;
   
   if (apiKey) adminSettings.apiKey = apiKey;
   if (aiProvider) adminSettings.aiProvider = aiProvider;
+  if (customAiInstructions !== undefined) adminSettings.customAiInstructions = customAiInstructions;
   if (theme) adminSettings.theme = { ...adminSettings.theme, ...theme };
   if (mailSettings) {
     adminSettings.mailSettings = { ...adminSettings.mailSettings, ...mailSettings };
+  }
+  if (companyInfo) {
+    adminSettings.companyInfo = { ...adminSettings.companyInfo, ...companyInfo };
   }
   
   res.json({ message: 'Settings updated successfully' });
