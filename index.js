@@ -44,6 +44,50 @@ let adminSettings = {
     email: '',
     website: '',
     description: ''
+  },
+  pageContent: {
+    home: {
+      heroTitle: 'Welcome to {companyName}',
+      heroDescription: 'Discover our premium products and services that enhance your lifestyle. We deliver excellence across multiple platforms including Amazon, eBay, Etsy, and more.',
+      whyChooseTitle: 'Why Choose Us?',
+      whyChooseDescription: 'We\'re committed to delivering exceptional value through innovation, quality, and outstanding customer service.',
+      features: [
+        { icon: '🌟', title: 'Premium Quality', description: 'Every product meets our rigorous quality standards, ensuring you receive only the best.' },
+        { icon: '🚚', title: 'Fast Delivery', description: 'Quick and reliable shipping across multiple platforms to get your orders to you fast.' },
+        { icon: '💬', title: 'Expert Support', description: 'Our dedicated team is here to help with any questions or concerns you may have.' }
+      ]
+    },
+    mission: {
+      title: 'Our Mission',
+      subtitle: 'We\'re dedicated to delivering exceptional quality and innovation that transforms lives and builds lasting relationships with our customers.',
+      vision: {
+        title: 'Our Vision',
+        description: 'To be the leading provider of innovative solutions that enhance everyday life through quality, reliability, and exceptional service.'
+      },
+      values: {
+        title: 'Our Values',
+        description: 'Integrity, excellence, and customer satisfaction drive everything we do. We believe in building trust through transparency and delivering on our promises.'
+      },
+      goal: {
+        title: 'Our Goal',
+        description: 'To continuously innovate and adapt, ensuring our products and services exceed expectations and create meaningful value for our customers.'
+      },
+      story: 'Founded with a vision to make a difference, our company started as a small team with big dreams. We recognized a gap in the market for high-quality, reliable products that truly serve our customers\' needs.\n\nOver the years, we\'ve grown from a startup to a trusted brand, but our core values remain the same: putting customers first, maintaining the highest quality standards, and never stopping innovation.\n\nToday, we\'re proud to serve customers across multiple platforms, delivering products that enhance lives and create lasting satisfaction.'
+    },
+    history: {
+      title: 'Our Journey',
+      subtitle: 'From humble beginnings to industry leadership, our story is one of passion, innovation, and unwavering commitment to excellence.',
+      timeline: [
+        { year: '2018', title: 'Company Founded', description: 'Started with a small team and big dreams to revolutionize the industry.', icon: '🚀' },
+        { year: '2019', title: 'First Product Launch', description: 'Successfully launched our flagship product line with overwhelming positive response.', icon: '📦' },
+        { year: '2020', title: 'Digital Expansion', description: 'Expanded to multiple online platforms including Amazon, eBay, and Etsy.', icon: '🌐' },
+        { year: '2021', title: 'Customer Milestone', description: 'Reached 10,000+ satisfied customers across all platforms.', icon: '🎯' },
+        { year: '2022', title: 'Quality Recognition', description: 'Received industry awards for product quality and customer service excellence.', icon: '🏆' },
+        { year: '2023', title: 'Innovation Focus', description: 'Invested heavily in R&D to bring cutting-edge solutions to market.', icon: '💡' },
+        { year: '2024', title: 'Global Reach', description: 'Expanded internationally, serving customers in over 25 countries.', icon: '🌍' },
+        { year: '2025', title: 'Future Vision', description: 'Continuing to innovate and lead the industry with sustainable practices.', icon: '🔮' }
+      ]
+    }
   }
 };
 
@@ -161,17 +205,19 @@ app.get('/api/admin/settings', verifyToken, (req, res) => {
       name: '',
       logo: '',
       address: '',
+      warehouseAddress: '',
       phone: '',
       email: '',
       website: '',
       description: ''
-    }
+    },
+    pageContent: adminSettings.pageContent
   });
 });
 
 // Update admin settings
 app.post('/api/admin/settings', verifyToken, (req, res) => {
-  const { apiKey, aiProvider, theme, mailSettings, customAiInstructions, companyInfo, customApiConfig } = req.body;
+  const { apiKey, aiProvider, theme, mailSettings, customAiInstructions, companyInfo, customApiConfig, pageContent } = req.body;
   
   if (apiKey) adminSettings.apiKey = apiKey;
   if (aiProvider) adminSettings.aiProvider = aiProvider;
@@ -185,6 +231,9 @@ app.post('/api/admin/settings', verifyToken, (req, res) => {
   }
   if (companyInfo) {
     adminSettings.companyInfo = { ...adminSettings.companyInfo, ...companyInfo };
+  }
+  if (pageContent) {
+    adminSettings.pageContent = { ...adminSettings.pageContent, ...pageContent };
   }
   
   res.json({ message: 'Settings updated successfully' });
