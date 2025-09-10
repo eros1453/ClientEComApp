@@ -197,12 +197,16 @@ function AdminDashboard({ setIsAdmin }) {
             logo: data.logoUrl
           }
         });
-        setMessage('Logo uploaded successfully!');
+        setMessage('Logo uploaded successfully! Click "Save Settings" to apply changes.');
         setLogoFile(null);
         // Reset file input
         const fileInput = document.getElementById('logoInput');
         if (fileInput) fileInput.value = '';
+        // Automatically refresh settings to show updated logo
+        fetchSettings();
       } else {
+        const errorData = await response.text();
+        console.log('Upload error:', errorData);
         setMessage('Failed to upload logo');
       }
     } catch (error) {
