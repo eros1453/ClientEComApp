@@ -43,6 +43,8 @@ function AdminDashboard({ setIsAdmin }) {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [activeTab, setActiveTab] = useState('ai');
+  const [logoFile, setLogoFile] = useState(null);
+  const [logoUploading, setLogoUploading] = useState(false);
   const navigate = useNavigate();
 
   const aiProviders = [
@@ -167,6 +169,47 @@ function AdminDashboard({ setIsAdmin }) {
         textColor: preset.text
       }
     });
+  };
+
+  const handleLogoUpload = async () => {
+    if (!logoFile) return;
+
+    setLogoUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append('logo', logoFile);
+
+      const token = localStorage.getItem('adminToken');
+      const response = await fetch('/api/admin/upload-logo', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        },
+        body: formData
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setSettings({
+          ...settings,
+          companyInfo: {
+            ...settings.companyInfo,
+            logo: data.logoUrl
+          }
+        });
+        setMessage('Logo uploaded successfully!');
+        setLogoFile(null);
+        // Reset file input
+        const fileInput = document.getElementById('logoInput');
+        if (fileInput) fileInput.value = '';
+      } else {
+        setMessage('Failed to upload logo');
+      }
+    } catch (error) {
+      setMessage('Error uploading logo');
+    } finally {
+      setLogoUploading(false);
+    }
   };
 
   const handleLogout = () => {
@@ -471,20 +514,36 @@ function AdminDashboard({ setIsAdmin }) {
               {/* Logo URL */}
               <div className="mt-6">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Company Logo URL
+                  Company Logo
                 </label>
-                <input
-                  type="url"
-                  value={settings.companyInfo.logo}
-                  onChange={(e) => setSettings({ 
-                    ...settings, 
-                    companyInfo: { ...settings.companyInfo, logo: e.target.value }
-                  })}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="https://yourcompany.com/logo.png"
-                />
+                <div className="flex items-center space-x-4">
+                  <input
+                    id="logoInput"
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => setLogoFile(e.target.files[0])}
+                    className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                  />
+                  <button
+                    onClick={handleLogoUpload}
+                    disabled={!logoFile || logoUploading}
+                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-sm"
+                  >
+                    {logoUploading ? 'Uploading...' : 'Upload'}
+                  </button>
+                </div>
+                {settings.companyInfo.logo && (
+                  <div className="mt-4">
+                    <p className="text-sm text-gray-600 mb-2">Current Logo:</p>
+                    <img 
+                      src={settings.companyInfo.logo} 
+                      alt="Company Logo" 
+                      className="h-16 object-contain border border-gray-200 rounded"
+                    />
+                  </div>
+                )}
                 <p className="text-sm text-gray-500 mt-2">
-                  Enter a URL to your company logo image. Recommended size: 200x60px.
+                  Upload an image file for your company logo. Recommended size: 200x60px. Max size: 5MB.
                 </p>
               </div>
 

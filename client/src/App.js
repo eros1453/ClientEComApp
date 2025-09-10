@@ -43,6 +43,27 @@ function App() {
 
 function ThemedApp({ isAdmin, setIsAdmin }) {
   const { theme, loading } = useTheme();
+  const [companyInfo, setCompanyInfo] = useState({
+    name: 'Professional Co.',
+    logo: ''
+  });
+
+  useEffect(() => {
+    // Fetch company information
+    fetch('/api/company')
+      .then(response => response.json())
+      .then(data => {
+        if (data.companyInfo) {
+          setCompanyInfo({
+            name: data.companyInfo.name || 'Professional Co.',
+            logo: data.companyInfo.logo || ''
+          });
+        }
+      })
+      .catch(error => {
+        console.log('Could not fetch company info:', error);
+      });
+  }, []);
 
   if (loading) {
     return (
@@ -63,8 +84,17 @@ function ThemedApp({ isAdmin, setIsAdmin }) {
         >
           <div className="container mx-auto px-6 py-4">
             <div className="flex justify-between items-center">
-              <Link to="/" className="text-3xl font-bold hover:text-blue-200 transition duration-300">
-                Professional Co.
+              <Link to="/" className="flex items-center space-x-3 hover:opacity-80 transition duration-300">
+                {companyInfo.logo && (
+                  <img 
+                    src={companyInfo.logo} 
+                    alt={`${companyInfo.name} Logo`}
+                    className="h-10 object-contain"
+                  />
+                )}
+                <span className="text-3xl font-bold">
+                  {companyInfo.name}
+                </span>
               </Link>
               <div className="hidden md:flex space-x-8">
                 <Link to="/" className="hover:text-blue-200 transition duration-300 font-medium">Home</Link>
