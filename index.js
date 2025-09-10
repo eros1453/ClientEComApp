@@ -6,11 +6,15 @@ const bcrypt = require('bcryptjs');
 const rateLimit = require('express-rate-limit');
 const multer = require('multer');
 const fs = require('fs');
+const { Pool } = require('pg');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Settings file path
-const SETTINGS_FILE = path.join(__dirname, 'admin-settings.json');
+// Database connection
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false
+});
 
 // Check for required admin credentials
 if (!process.env.ADMIN_PASSWORD_HASH) {
@@ -110,34 +114,48 @@ const defaultSettings = {
   }
 };
 
-// Function to save settings to file
-const saveSettings = (settings) => {
+// Function to save settings to database
+const saveSettings = async (settings) => {
   try {
-    fs.writeFileSync(SETTINGS_FILE, JSON.stringify(settings, null, 2));
-    console.log('Settings saved to file successfully');
+    const query = `
+      INSERT INTO admin_settings (setting_key, setting_value, updated_at) 
+      VALUES ($1, $2, CURRENT_TIMESTAMP)
+      ON CONFLICT (setting_key) 
+      DO UPDATE SET setting_value = $2, updated_at = CURRENT_TIMESTAMP
+    `;
+    await pool.query(query, ['main_settings', JSON.stringify(settings)]);
+    console.log('Settings saved to database successfully');
   } catch (error) {
-    console.error('Error saving settings to file:', error);
+    console.error('Error saving settings to database:', error);
   }
 };
 
-// Function to load settings from file
-const loadSettings = () => {
+// Function to load settings from database
+const loadSettings = async () => {
   try {
-    if (fs.existsSync(SETTINGS_FILE)) {
-      const data = fs.readFileSync(SETTINGS_FILE, 'utf8');
-      const loadedSettings = JSON.parse(data);
+    const query = 'SELECT setting_value FROM admin_settings WHERE setting_key = $1';
+    const result = await pool.query(query, ['main_settings']);
+    
+    if (result.rows.length > 0) {
+      const loadedSettings = result.rows[0].setting_value;
       // Merge with defaults to ensure all required fields exist
       return { ...defaultSettings, ...loadedSettings };
     }
   } catch (error) {
-    console.error('Error loading settings from file:', error);
+    console.error('Error loading settings from database:', error);
   }
-  // Return default settings if file doesn't exist or error occurred
+  // Return default settings if no data exists or error occurred
   return { ...defaultSettings };
 };
 
-// Load settings on startup
-let adminSettings = loadSettings();
+// Load settings on startup (async)
+let adminSettings = { ...defaultSettings };
+loadSettings().then(settings => {
+  adminSettings = settings;
+  console.log('Settings loaded from database on startup');
+}).catch(error => {
+  console.error('Failed to load settings on startup:', error);
+});
 
 let chatRequests = [];
 
@@ -264,7 +282,7 @@ app.get('/api/admin/settings', verifyToken, (req, res) => {
 });
 
 // Update admin settings
-app.post('/api/admin/settings', verifyToken, (req, res) => {
+app.post('/api/admin/settings', verifyToken, async (req, res) => {
   const { apiKey, aiProvider, theme, mailSettings, customAiInstructions, companyInfo, customApiConfig, pageContent } = req.body;
   
   if (apiKey) adminSettings.apiKey = apiKey;
@@ -284,14 +302,18 @@ app.post('/api/admin/settings', verifyToken, (req, res) => {
     adminSettings.pageContent = { ...adminSettings.pageContent, ...pageContent };
   }
   
-  // Save settings to file for persistence
-  saveSettings(adminSettings);
-  
-  res.json({ message: 'Settings updated successfully' });
+  // Save settings to database for persistence
+  try {
+    await saveSettings(adminSettings);
+    res.json({ message: 'Settings updated successfully' });
+  } catch (error) {
+    console.error('Failed to save settings:', error);
+    res.status(500).json({ error: 'Failed to save settings' });
+  }
 });
 
 // Upload logo endpoint
-app.post('/api/admin/upload-logo', verifyToken, upload.single('logo'), (req, res) => {
+app.post('/api/admin/upload-logo', verifyToken, upload.single('logo'), async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ error: 'No file uploaded' });
@@ -305,13 +327,17 @@ app.post('/api/admin/upload-logo', verifyToken, upload.single('logo'), (req, res
       logo: logoUrl
     };
 
-    // Save settings to file for persistence
-    saveSettings(adminSettings);
-
-    res.json({ 
-      message: 'Logo uploaded successfully',
-      logoUrl: logoUrl
-    });
+    // Save settings to database for persistence
+    try {
+      await saveSettings(adminSettings);
+      res.json({ 
+        message: 'Logo uploaded successfully',
+        logoUrl: logoUrl
+      });
+    } catch (error) {
+      console.error('Failed to save settings after logo upload:', error);
+      res.status(500).json({ error: 'Logo uploaded but failed to save settings' });
+    }
   } catch (error) {
     console.error('Logo upload error:', error);
     res.status(500).json({ error: 'Failed to upload logo' });
