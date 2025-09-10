@@ -9,6 +9,9 @@ const fs = require('fs');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Settings file path
+const SETTINGS_FILE = path.join(__dirname, 'admin-settings.json');
+
 // Check for required admin credentials
 if (!process.env.ADMIN_PASSWORD_HASH) {
   console.error('FATAL: ADMIN_PASSWORD_HASH environment variable is required for security.');
@@ -16,8 +19,8 @@ if (!process.env.ADMIN_PASSWORD_HASH) {
   process.exit(1);
 }
 
-// In-memory storage (in production, use a database)
-let adminSettings = {
+// Default settings structure
+const defaultSettings = {
   apiKey: '',
   aiProvider: 'openai',
   customAiInstructions: '',
@@ -106,6 +109,35 @@ let adminSettings = {
     }
   }
 };
+
+// Function to save settings to file
+const saveSettings = (settings) => {
+  try {
+    fs.writeFileSync(SETTINGS_FILE, JSON.stringify(settings, null, 2));
+    console.log('Settings saved to file successfully');
+  } catch (error) {
+    console.error('Error saving settings to file:', error);
+  }
+};
+
+// Function to load settings from file
+const loadSettings = () => {
+  try {
+    if (fs.existsSync(SETTINGS_FILE)) {
+      const data = fs.readFileSync(SETTINGS_FILE, 'utf8');
+      const loadedSettings = JSON.parse(data);
+      // Merge with defaults to ensure all required fields exist
+      return { ...defaultSettings, ...loadedSettings };
+    }
+  } catch (error) {
+    console.error('Error loading settings from file:', error);
+  }
+  // Return default settings if file doesn't exist or error occurred
+  return { ...defaultSettings };
+};
+
+// Load settings on startup
+let adminSettings = loadSettings();
 
 let chatRequests = [];
 
@@ -252,6 +284,9 @@ app.post('/api/admin/settings', verifyToken, (req, res) => {
     adminSettings.pageContent = { ...adminSettings.pageContent, ...pageContent };
   }
   
+  // Save settings to file for persistence
+  saveSettings(adminSettings);
+  
   res.json({ message: 'Settings updated successfully' });
 });
 
@@ -269,6 +304,9 @@ app.post('/api/admin/upload-logo', verifyToken, upload.single('logo'), (req, res
       ...adminSettings.companyInfo,
       logo: logoUrl
     };
+
+    // Save settings to file for persistence
+    saveSettings(adminSettings);
 
     res.json({ 
       message: 'Logo uploaded successfully',
