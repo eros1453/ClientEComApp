@@ -151,63 +151,31 @@ function Home() {
       <div className="bg-white py-16">
         <div className="container mx-auto px-6">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-gray-800 mb-4">Featured Products</h2>
+            <h2 className="text-4xl font-bold text-gray-800 mb-4">{pageContent.home.featuredProducts.title}</h2>
             <p className="text-xl text-gray-600">
-              Discover our most popular items across all platforms
+              {pageContent.home.featuredProducts.subtitle}
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <div className="bg-gray-50 p-6 rounded-2xl hover:shadow-lg transition duration-300">
-              <div className="w-full h-48 bg-gray-200 rounded-lg mb-4 flex items-center justify-center">
-                <span className="text-4xl">📱</span>
+            {pageContent.home.featuredProducts.products.map((product, index) => (
+              <div key={index} className="bg-gray-50 p-6 rounded-2xl hover:shadow-lg transition duration-300">
+                <div className="w-full h-48 bg-gray-200 rounded-lg mb-4 flex items-center justify-center">
+                  <span className="text-4xl">{product.icon}</span>
+                </div>
+                <h3 className="text-xl font-bold text-gray-800 mb-2">{product.title}</h3>
+                <p className="text-gray-600 mb-4">{product.description}</p>
+                <div className="flex justify-between items-center">
+                  <span className="text-2xl font-bold" style={{ color: theme.primaryColor }}>{product.price}</span>
+                  <button 
+                    className="px-4 py-2 rounded-lg text-white transition duration-300"
+                    style={{ backgroundColor: theme.primaryColor }}
+                  >
+                    View Products
+                  </button>
+                </div>
               </div>
-              <h3 className="text-xl font-bold text-gray-800 mb-2">Tech Accessories</h3>
-              <p className="text-gray-600 mb-4">High-quality tech accessories for modern living</p>
-              <div className="flex justify-between items-center">
-                <span className="text-2xl font-bold" style={{ color: theme.primaryColor }}>$29.99+</span>
-                <button 
-                  className="px-4 py-2 rounded-lg text-white transition duration-300"
-                  style={{ backgroundColor: theme.primaryColor }}
-                >
-                  View Products
-                </button>
-              </div>
-            </div>
-
-            <div className="bg-gray-50 p-6 rounded-2xl hover:shadow-lg transition duration-300">
-              <div className="w-full h-48 bg-gray-200 rounded-lg mb-4 flex items-center justify-center">
-                <span className="text-4xl">🏠</span>
-              </div>
-              <h3 className="text-xl font-bold text-gray-800 mb-2">Home & Garden</h3>
-              <p className="text-gray-600 mb-4">Beautiful items to enhance your living space</p>
-              <div className="flex justify-between items-center">
-                <span className="text-2xl font-bold" style={{ color: theme.primaryColor }}>$19.99+</span>
-                <button 
-                  className="px-4 py-2 rounded-lg text-white transition duration-300"
-                  style={{ backgroundColor: theme.primaryColor }}
-                >
-                  View Products
-                </button>
-              </div>
-            </div>
-
-            <div className="bg-gray-50 p-6 rounded-2xl hover:shadow-lg transition duration-300">
-              <div className="w-full h-48 bg-gray-200 rounded-lg mb-4 flex items-center justify-center">
-                <span className="text-4xl">👕</span>
-              </div>
-              <h3 className="text-xl font-bold text-gray-800 mb-2">Fashion & Style</h3>
-              <p className="text-gray-600 mb-4">Trendy clothing and accessories for every occasion</p>
-              <div className="flex justify-between items-center">
-                <span className="text-2xl font-bold" style={{ color: theme.primaryColor }}>$39.99+</span>
-                <button 
-                  className="px-4 py-2 rounded-lg text-white transition duration-300"
-                  style={{ backgroundColor: theme.primaryColor }}
-                >
-                  View Products
-                </button>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>
