@@ -47,7 +47,16 @@ function AdminDashboard({ setIsAdmin }) {
           { icon: '🌟', title: 'Premium Quality', description: 'Every product meets our standards.' },
           { icon: '🚚', title: 'Fast Delivery', description: 'Quick and reliable shipping.' },
           { icon: '💬', title: 'Expert Support', description: 'Our team is here to help.' }
-        ]
+        ],
+        featuredProducts: {
+          title: 'Featured Products',
+          subtitle: 'Discover our most popular items across all platforms',
+          products: [
+            { icon: '📱', title: 'Tech Accessories', description: 'High-quality tech accessories for modern living', price: '$29.99+' },
+            { icon: '🏠', title: 'Home & Garden', description: 'Beautiful items to enhance your living space', price: '$19.99+' },
+            { icon: '👕', title: 'Fashion & Style', description: 'Trendy clothing and accessories for every occasion', price: '$39.99+' }
+          ]
+        }
       },
       mission: {
         title: 'Our Mission',
@@ -610,6 +619,224 @@ function AdminDashboard({ setIsAdmin }) {
                       rows="2"
                       placeholder="From humble beginnings to industry leadership..."
                     />
+                  </div>
+                </div>
+              </div>
+
+              {/* Featured Products Section */}
+              <div className="mb-8">
+                <h3 className="text-xl font-semibold text-gray-700 mb-4">🛍️ Featured Products</h3>
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Section Title</label>
+                    <input
+                      type="text"
+                      value={settings.pageContent.home.featuredProducts.title}
+                      onChange={(e) => setSettings({
+                        ...settings,
+                        pageContent: {
+                          ...settings.pageContent,
+                          home: { 
+                            ...settings.pageContent.home, 
+                            featuredProducts: { 
+                              ...settings.pageContent.home.featuredProducts, 
+                              title: e.target.value 
+                            }
+                          }
+                        }
+                      })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      placeholder="Featured Products"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Section Subtitle</label>
+                    <input
+                      type="text"
+                      value={settings.pageContent.home.featuredProducts.subtitle}
+                      onChange={(e) => setSettings({
+                        ...settings,
+                        pageContent: {
+                          ...settings.pageContent,
+                          home: { 
+                            ...settings.pageContent.home, 
+                            featuredProducts: { 
+                              ...settings.pageContent.home.featuredProducts, 
+                              subtitle: e.target.value 
+                            }
+                          }
+                        }
+                      })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      placeholder="Discover our most popular items..."
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-4">Products</label>
+                    {settings.pageContent.home.featuredProducts.products.map((product, index) => (
+                      <div key={index} className="bg-gray-50 p-4 rounded-lg mb-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                          <div>
+                            <label className="block text-sm font-medium text-gray-600 mb-1">Icon</label>
+                            <input
+                              type="text"
+                              value={product.icon}
+                              onChange={(e) => {
+                                const updatedProducts = [...settings.pageContent.home.featuredProducts.products];
+                                updatedProducts[index] = { ...product, icon: e.target.value };
+                                setSettings({
+                                  ...settings,
+                                  pageContent: {
+                                    ...settings.pageContent,
+                                    home: { 
+                                      ...settings.pageContent.home, 
+                                      featuredProducts: { 
+                                        ...settings.pageContent.home.featuredProducts, 
+                                        products: updatedProducts 
+                                      }
+                                    }
+                                  }
+                                });
+                              }}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                              placeholder="📱"
+                            />
+                          </div>
+                          
+                          <div>
+                            <label className="block text-sm font-medium text-gray-600 mb-1">Title</label>
+                            <input
+                              type="text"
+                              value={product.title}
+                              onChange={(e) => {
+                                const updatedProducts = [...settings.pageContent.home.featuredProducts.products];
+                                updatedProducts[index] = { ...product, title: e.target.value };
+                                setSettings({
+                                  ...settings,
+                                  pageContent: {
+                                    ...settings.pageContent,
+                                    home: { 
+                                      ...settings.pageContent.home, 
+                                      featuredProducts: { 
+                                        ...settings.pageContent.home.featuredProducts, 
+                                        products: updatedProducts 
+                                      }
+                                    }
+                                  }
+                                });
+                              }}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                              placeholder="Product Title"
+                            />
+                          </div>
+                          
+                          <div>
+                            <label className="block text-sm font-medium text-gray-600 mb-1">Description</label>
+                            <input
+                              type="text"
+                              value={product.description}
+                              onChange={(e) => {
+                                const updatedProducts = [...settings.pageContent.home.featuredProducts.products];
+                                updatedProducts[index] = { ...product, description: e.target.value };
+                                setSettings({
+                                  ...settings,
+                                  pageContent: {
+                                    ...settings.pageContent,
+                                    home: { 
+                                      ...settings.pageContent.home, 
+                                      featuredProducts: { 
+                                        ...settings.pageContent.home.featuredProducts, 
+                                        products: updatedProducts 
+                                      }
+                                    }
+                                  }
+                                });
+                              }}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                              placeholder="Product description"
+                            />
+                          </div>
+                          
+                          <div>
+                            <label className="block text-sm font-medium text-gray-600 mb-1">Price</label>
+                            <input
+                              type="text"
+                              value={product.price}
+                              onChange={(e) => {
+                                const updatedProducts = [...settings.pageContent.home.featuredProducts.products];
+                                updatedProducts[index] = { ...product, price: e.target.value };
+                                setSettings({
+                                  ...settings,
+                                  pageContent: {
+                                    ...settings.pageContent,
+                                    home: { 
+                                      ...settings.pageContent.home, 
+                                      featuredProducts: { 
+                                        ...settings.pageContent.home.featuredProducts, 
+                                        products: updatedProducts 
+                                      }
+                                    }
+                                  }
+                                });
+                              }}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                              placeholder="$99.99+"
+                            />
+                          </div>
+                        </div>
+                        
+                        <div className="mt-3 flex justify-between items-center">
+                          <span className="text-sm text-gray-500">Product {index + 1}</span>
+                          <button
+                            onClick={() => {
+                              const updatedProducts = settings.pageContent.home.featuredProducts.products.filter((_, i) => i !== index);
+                              setSettings({
+                                ...settings,
+                                pageContent: {
+                                  ...settings.pageContent,
+                                  home: { 
+                                    ...settings.pageContent.home, 
+                                    featuredProducts: { 
+                                      ...settings.pageContent.home.featuredProducts, 
+                                      products: updatedProducts 
+                                    }
+                                  }
+                                }
+                              });
+                            }}
+                            className="px-3 py-1 bg-red-500 text-white rounded-lg text-sm hover:bg-red-600 transition duration-300"
+                            disabled={settings.pageContent.home.featuredProducts.products.length <= 1}
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                    
+                    <button
+                      onClick={() => {
+                        const newProduct = { icon: '🛍️', title: 'New Product', description: 'Product description', price: '$0.00+' };
+                        const updatedProducts = [...settings.pageContent.home.featuredProducts.products, newProduct];
+                        setSettings({
+                          ...settings,
+                          pageContent: {
+                            ...settings.pageContent,
+                            home: { 
+                              ...settings.pageContent.home, 
+                              featuredProducts: { 
+                                ...settings.pageContent.home.featuredProducts, 
+                                products: updatedProducts 
+                              }
+                            }
+                          }
+                        });
+                      }}
+                      className="w-full px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-blue-400 hover:text-blue-600 transition duration-300 flex items-center justify-center"
+                    >
+                      <span className="mr-2">+</span> Add New Product
+                    </button>
                   </div>
                 </div>
               </div>

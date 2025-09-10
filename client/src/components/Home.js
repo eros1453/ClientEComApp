@@ -18,7 +18,16 @@ function Home() {
         { icon: '🌟', title: 'Premium Quality', description: 'Every product meets our rigorous quality standards, ensuring you receive only the best.' },
         { icon: '🚚', title: 'Fast Delivery', description: 'Quick and reliable shipping across multiple platforms to get your orders to you fast.' },
         { icon: '💬', title: 'Expert Support', description: 'Our dedicated team is here to help with any questions or concerns you may have.' }
-      ]
+      ],
+      featuredProducts: {
+        title: 'Featured Products',
+        subtitle: 'Discover our most popular items across all platforms',
+        products: [
+          { icon: '📱', title: 'Tech Accessories', description: 'High-quality tech accessories for modern living', price: '$29.99+' },
+          { icon: '🏠', title: 'Home & Garden', description: 'Beautiful items to enhance your living space', price: '$19.99+' },
+          { icon: '👕', title: 'Fashion & Style', description: 'Trendy clothing and accessories for every occasion', price: '$39.99+' }
+        ]
+      }
     }
   });
 
