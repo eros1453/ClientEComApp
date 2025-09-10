@@ -840,6 +840,22 @@ function AdminDashboard({ setIsAdmin }) {
                   </div>
                 </div>
               </div>
+
+              {message && (
+                <div className={`mb-4 px-4 py-3 rounded-lg ${
+                  message.includes('success') ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'
+                }`}>
+                  {message}
+                </div>
+              )}
+
+              <button
+                onClick={handleSaveSettings}
+                disabled={loading}
+                className="w-full bg-orange-600 hover:bg-orange-700 disabled:bg-orange-400 text-white font-semibold py-3 px-4 rounded-lg transition duration-300"
+              >
+                {loading ? 'Saving...' : '💾 Save Page Content'}
+              </button>
             </div>
           )}
 
