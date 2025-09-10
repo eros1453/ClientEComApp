@@ -12,6 +12,11 @@ let adminSettings = {
   apiKey: '',
   aiProvider: 'openai',
   customAiInstructions: '',
+  customApiConfig: {
+    url: '',
+    key: '',
+    description: ''
+  },
   username: 'admin',
   password: '$2b$10$kiKWNnn1luqUE7g4qrXoAuqsh.8q3b932c42a9rGp8oSHD6ibFUym', // password123
   theme: {
@@ -103,6 +108,11 @@ app.get('/api/admin/settings', verifyToken, (req, res) => {
     aiProvider: adminSettings.aiProvider,
     hasApiKey: !!adminSettings.apiKey,
     customAiInstructions: adminSettings.customAiInstructions || '',
+    customApiConfig: adminSettings.customApiConfig || {
+      url: '',
+      key: '',
+      description: ''
+    },
     theme: adminSettings.theme,
     mailSettings: {
       smtpHost: adminSettings.mailSettings.smtpHost,
@@ -125,11 +135,14 @@ app.get('/api/admin/settings', verifyToken, (req, res) => {
 
 // Update admin settings
 app.post('/api/admin/settings', verifyToken, (req, res) => {
-  const { apiKey, aiProvider, theme, mailSettings, customAiInstructions, companyInfo } = req.body;
+  const { apiKey, aiProvider, theme, mailSettings, customAiInstructions, companyInfo, customApiConfig } = req.body;
   
   if (apiKey) adminSettings.apiKey = apiKey;
   if (aiProvider) adminSettings.aiProvider = aiProvider;
   if (customAiInstructions !== undefined) adminSettings.customAiInstructions = customAiInstructions;
+  if (customApiConfig) {
+    adminSettings.customApiConfig = { ...adminSettings.customApiConfig, ...customApiConfig };
+  }
   if (theme) adminSettings.theme = { ...adminSettings.theme, ...theme };
   if (mailSettings) {
     adminSettings.mailSettings = { ...adminSettings.mailSettings, ...mailSettings };
