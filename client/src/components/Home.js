@@ -1,9 +1,30 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
 
 function Home() {
   const { theme } = useTheme();
+  const [companyInfo, setCompanyInfo] = useState({
+    name: 'Professional Co.',
+    description: ''
+  });
+
+  useEffect(() => {
+    // Fetch company information
+    fetch('/api/company')
+      .then(response => response.json())
+      .then(data => {
+        if (data.companyInfo) {
+          setCompanyInfo({
+            name: data.companyInfo.name || 'Professional Co.',
+            description: data.companyInfo.description || ''
+          });
+        }
+      })
+      .catch(error => {
+        console.log('Could not fetch company info:', error);
+      });
+  }, []);
   
   return (
     <div 
@@ -22,11 +43,11 @@ function Home() {
                 className="text-transparent bg-clip-text" 
                 style={{ background: `linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor})`, WebkitBackgroundClip: 'text' }}
               >
-                Professional Co.
+                {companyInfo.name}
               </span>
             </h1>
             <p className="text-xl mb-8 max-w-3xl mx-auto leading-relaxed" style={{ color: theme.textColor, opacity: 0.8 }}>
-              Discover our premium products and services that enhance your lifestyle. We deliver excellence across multiple platforms including Amazon, eBay, Etsy, and more.
+              {companyInfo.description || 'Discover our premium products and services that enhance your lifestyle. We deliver excellence across multiple platforms including Amazon, eBay, Etsy, and more.'}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link 

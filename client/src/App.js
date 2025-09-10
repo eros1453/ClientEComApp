@@ -139,7 +139,7 @@ function ThemedApp({ isAdmin, setIsAdmin }) {
         >
           <div className="container mx-auto px-6 text-center">
             <div className="flex justify-between items-center">
-              <p className="text-sm opacity-90">© 2025 Professional Co. All rights reserved.</p>
+              <p className="text-sm opacity-90">© 2025 {companyInfo.name}. All rights reserved.</p>
               <Link 
                 to="/admin/login" 
                 className="text-xs opacity-75 hover:opacity-100 transition duration-300 hover:underline"
