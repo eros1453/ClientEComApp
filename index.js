@@ -166,6 +166,21 @@ app.get('/api/theme', (req, res) => {
   });
 });
 
+// Public endpoint to get company information (no auth required)
+app.get('/api/company', (req, res) => {
+  res.json({
+    companyInfo: adminSettings.companyInfo || {
+      name: '',
+      logo: '',
+      address: '',
+      phone: '',
+      email: '',
+      website: '',
+      description: ''
+    }
+  });
+});
+
 // AI Chat endpoint
 app.post('/api/chat', chatLimiter, async (req, res) => {
   const { message } = req.body;
@@ -184,6 +199,13 @@ app.post('/api/chat', chatLimiter, async (req, res) => {
   try {
     let response;
     
+    // Prepare messages with custom instructions
+    const messages = [];
+    if (adminSettings.customAiInstructions && adminSettings.customAiInstructions.trim()) {
+      messages.push({ role: 'system', content: adminSettings.customAiInstructions });
+    }
+    messages.push({ role: 'user', content: message });
+    
     if (adminSettings.aiProvider === 'openai') {
       response = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
@@ -193,7 +215,7 @@ app.post('/api/chat', chatLimiter, async (req, res) => {
         },
         body: JSON.stringify({
           model: 'gpt-3.5-turbo',
-          messages: [{ role: 'user', content: message }],
+          messages: messages,
           max_tokens: 150
         })
       });
@@ -216,7 +238,7 @@ app.post('/api/chat', chatLimiter, async (req, res) => {
         body: JSON.stringify({
           model: 'claude-3-haiku-20240307',
           max_tokens: 150,
-          messages: [{ role: 'user', content: message }]
+          messages: messages
         })
       });
       
@@ -236,7 +258,7 @@ app.post('/api/chat', chatLimiter, async (req, res) => {
         },
         body: JSON.stringify({
           model: 'grok-beta',
-          messages: [{ role: 'user', content: message }],
+          messages: messages,
           max_tokens: 150
         })
       });
@@ -257,7 +279,7 @@ app.post('/api/chat', chatLimiter, async (req, res) => {
         },
         body: JSON.stringify({
           model: 'deepseek-chat',
-          messages: [{ role: 'user', content: message }],
+          messages: messages,
           max_tokens: 150
         })
       });
