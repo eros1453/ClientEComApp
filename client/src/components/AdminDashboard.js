@@ -8,6 +8,11 @@ function AdminDashboard({ setIsAdmin }) {
     aiProvider: 'openai', 
     hasApiKey: false,
     customAiInstructions: '',
+    customApiConfig: {
+      url: '',
+      key: '',
+      description: ''
+    },
     theme: {
       primaryColor: '#3B82F6',
       secondaryColor: '#8B5CF6',
@@ -44,7 +49,8 @@ function AdminDashboard({ setIsAdmin }) {
     { value: 'openai', label: 'OpenAI (GPT-3.5/GPT-4)', description: 'Most popular AI provider', docs: 'https://platform.openai.com/api-keys' },
     { value: 'anthropic', label: 'Anthropic (Claude)', description: 'Advanced reasoning capabilities', docs: 'https://console.anthropic.com/' },
     { value: 'grok', label: 'Grok (xAI)', description: 'Elon Musk\'s AI with real-time data access', docs: 'https://x.ai/' },
-    { value: 'deepseek', label: 'DeepSeek', description: 'Cost-effective AI with strong coding abilities', docs: 'https://www.deepseek.com/' }
+    { value: 'deepseek', label: 'DeepSeek', description: 'Cost-effective AI with strong coding abilities', docs: 'https://www.deepseek.com/' },
+    { value: 'custom', label: 'Custom API', description: 'Use your own AI service or custom endpoint', docs: '#' }
   ];
 
   const themePresets = [
@@ -246,32 +252,108 @@ function AdminDashboard({ setIsAdmin }) {
                 </div>
               </div>
 
-              {/* API Key Input */}
-              <div className="mb-6">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  API Key
-                </label>
-                <div className="flex items-center space-x-2 mb-2">
-                  <span className={`px-2 py-1 rounded text-xs font-medium ${
-                    settings.hasApiKey ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                  }`}>
-                    {settings.hasApiKey ? 'API Key Configured' : 'No API Key'}
-                  </span>
+              {/* Standard API Key Input */}
+              {settings.aiProvider !== 'custom' && (
+                <div className="mb-6">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    API Key
+                  </label>
+                  <div className="flex items-center space-x-2 mb-2">
+                    <span className={`px-2 py-1 rounded text-xs font-medium ${
+                      settings.hasApiKey ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                    }`}>
+                      {settings.hasApiKey ? 'API Key Configured' : 'No API Key'}
+                    </span>
+                  </div>
+                  <input
+                    type="password"
+                    value={newApiKey}
+                    onChange={(e) => setNewApiKey(e.target.value)}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder={settings.hasApiKey ? 'Enter new API key to update' : 'Enter your API key'}
+                  />
+                  <p className="text-sm text-gray-500 mt-2">
+                    {settings.aiProvider === 'openai' && 'Get your API key from platform.openai.com/api-keys'}
+                    {settings.aiProvider === 'anthropic' && 'Get your API key from console.anthropic.com'}
+                    {settings.aiProvider === 'grok' && 'Get your API key from x.ai'}
+                    {settings.aiProvider === 'deepseek' && 'Get your API key from platform.deepseek.com'}
+                  </p>
                 </div>
-                <input
-                  type="password"
-                  value={newApiKey}
-                  onChange={(e) => setNewApiKey(e.target.value)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder={settings.hasApiKey ? 'Enter new API key to update' : 'Enter your API key'}
-                />
-                <p className="text-sm text-gray-500 mt-2">
-                  {settings.aiProvider === 'openai' && 'Get your API key from platform.openai.com/api-keys'}
-                  {settings.aiProvider === 'anthropic' && 'Get your API key from console.anthropic.com'}
-                  {settings.aiProvider === 'grok' && 'Get your API key from x.ai'}
-                  {settings.aiProvider === 'deepseek' && 'Get your API key from platform.deepseek.com'}
-                </p>
-              </div>
+              )}
+
+              {/* Custom API Configuration */}
+              {settings.aiProvider === 'custom' && (
+                <div className="mb-6 bg-blue-50 border border-blue-200 rounded-lg p-6">
+                  <h3 className="text-lg font-semibold text-gray-800 mb-4">Custom API Configuration</h3>
+                  
+                  {/* API URL */}
+                  <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      API URL
+                    </label>
+                    <input
+                      type="url"
+                      value={settings.customApiConfig.url}
+                      onChange={(e) => setSettings({
+                        ...settings,
+                        customApiConfig: { ...settings.customApiConfig, url: e.target.value }
+                      })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      placeholder="https://api.yourservice.com/v1/chat/completions"
+                    />
+                    <p className="text-sm text-gray-500 mt-1">
+                      Enter the complete API endpoint URL for your custom AI service
+                    </p>
+                  </div>
+
+                  {/* API Key */}
+                  <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      API Key
+                    </label>
+                    <input
+                      type="password"
+                      value={settings.customApiConfig.key}
+                      onChange={(e) => setSettings({
+                        ...settings,
+                        customApiConfig: { ...settings.customApiConfig, key: e.target.value }
+                      })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      placeholder="Enter your custom API key"
+                    />
+                  </div>
+
+                  {/* Description */}
+                  <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Description
+                    </label>
+                    <textarea
+                      value={settings.customApiConfig.description}
+                      onChange={(e) => setSettings({
+                        ...settings,
+                        customApiConfig: { ...settings.customApiConfig, description: e.target.value }
+                      })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      rows="3"
+                      placeholder="Describe your custom AI service (e.g., what model it uses, any special features, etc.)"
+                    />
+                  </div>
+
+                  {/* Status indicator */}
+                  <div className="flex items-center space-x-2">
+                    <span className={`px-2 py-1 rounded text-xs font-medium ${
+                      settings.customApiConfig.url && settings.customApiConfig.key 
+                        ? 'bg-green-100 text-green-800' 
+                        : 'bg-yellow-100 text-yellow-800'
+                    }`}>
+                      {settings.customApiConfig.url && settings.customApiConfig.key 
+                        ? 'Custom API Configured' 
+                        : 'Configuration Incomplete'}
+                    </span>
+                  </div>
+                </div>
+              )}
 
               {/* Custom AI Instructions */}
               <div className="mb-6">
